@@ -43,22 +43,29 @@ class MockFilter {
 
 function makeApi() {
   const filters = new Map();
-  let onBefore = null;
-  let onHeaders = null;
+  // Plusieurs listeners peuvent être enregistrés sur le même événement
+  // (l'interception bloquante + l'observateur passif de diagnostic) : les
+  // empiler, ne pas les écraser.
+  const before = [];
+  const headers = [];
+  const fireBefore = (d) => { for (const fn of before) fn(d); };
   return {
-    onBeforeRequest: { addListener: (fn) => { onBefore = fn; } },
-    onHeadersReceived: { addListener: (fn) => { onHeaders = fn; } },
+    onBeforeRequest: { addListener: (fn) => before.push(fn) },
+    onHeadersReceived: { addListener: (fn) => headers.push(fn) },
     filterResponseData: (id) => { const f = new MockFilter(); filters.set(id, f); return f; },
     // Rejoue la séquence réelle de Firefox : le filtre est accroché AVANT la
     // requête, la décision ne tombe qu'aux en-têtes.
-    _fire: (d) => { onBefore({ requestId: d.requestId, url: d.url, type: d.type }); onHeaders(d); },
-    _fireBeforeOnly: (d) => onBefore(d),
-    _fireHeaders: (d) => onHeaders(d),
+    _fire: (d) => {
+      fireBefore({ requestId: d.requestId, url: d.url, type: d.type });
+      for (const fn of headers) fn(d);
+    },
+    _fireBeforeOnly: fireBefore,
     _filter: (id) => filters.get(id)
   };
 }
 
 function reset() {
+  downloadCapture._recent = [];
   downloadCapture._byRequestId.clear();
   downloadCapture._totalBuffered = 0;
 }

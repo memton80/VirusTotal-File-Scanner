@@ -127,6 +127,24 @@ Vérifier dans l'ordre :
 7. **Annulation / coupure réseau** en cours de téléchargement : pas de verdict,
    pas de fuite mémoire (`about:memory`).
 
+## Limite structurelle : ce que webRequest ne verra jamais
+
+L'approche ne peut hacher que ce qui **transite par le réseau**. Deux familles
+de téléchargements en découlent :
+
+- **Ce qui déclenche une vraie requête** — clic sur un lien de fichier,
+  installeur, archive, document. C'est capturable, et c'est précisément ce qui
+  intéresse un antivirus.
+- **Ce qui n'en déclenche aucune** — « Enregistrer l'image sous… » sur une
+  image déjà affichée (les octets viennent du cache), `blob:`, `data:`, reprise
+  d'un téléchargement. Rien à intercepter : ces fichiers resteront
+  « non vérifiés », quoi qu'on fasse côté `webRequest`.
+
+Un diagnostic (`downloadCapture.diagnose()`, `VT_CAPTURE_DEBUG`) journalise le
+type de chaque requête vue et permet de distinguer, pour un téléchargement non
+capturé, « aucune requête réseau » de « requête hors périmètre ». **À retirer
+avant publication.**
+
 ## Points ouverts
 
 - **Permissions.** `webRequest`, `webRequestBlocking` et

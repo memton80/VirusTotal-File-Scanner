@@ -34,10 +34,17 @@ const VT_CAPTURE_MAX_ENTRIES = 24;
 // Types MIME que Firefox affiche lui-même : ce ne sont pas des téléchargements.
 const VT_INLINE_MIME = /^(?:text\/|image\/|audio\/|video\/|font\/|application\/(?:xhtml\+xml|xml|json|javascript|ecmascript|pdf|rss\+xml|atom\+xml)\b)/i;
 
+// Diagnostic de branche alpha : journalise le type de chaque requête vue, pour
+// pouvoir répondre à « pourquoi ce téléchargement n'a-t-il pas été capturé ? ».
+// À retirer avant toute publication.
+const VT_CAPTURE_DEBUG = true;
+const VT_CAPTURE_RECENT_MAX = 400;
+
 const downloadCapture = {
   _byRequestId: new Map(),
   _totalBuffered: 0,
   _api: null,
+  _recent: [],
 
   // `api` injectable pour les tests hors navigateur.
   start(api) {
@@ -70,8 +77,36 @@ const downloadCapture = {
       ['blocking', 'responseHeaders']
     );
 
+    // Observateur passif, tous types confondus : il ne filtre rien et ne
+    // ralentit rien, il note seulement quelles requêtes Firefox a émises. Sans
+    // lui, un téléchargement non capturé est indiscernable d'une requête qui
+    // n'a jamais eu lieu.
+    if (VT_CAPTURE_DEBUG && this._api.onBeforeRequest) {
+      this._api.onBeforeRequest.addListener(
+        (details) => {
+          this._recent.push({ url: details.url, type: details.type });
+          if (this._recent.length > VT_CAPTURE_RECENT_MAX) this._recent.shift();
+        },
+        { urls: ['http://*/*', 'https://*/*'] }
+      );
+    }
+
     console.log('[Capture] Interception des téléchargements active');
     return true;
+  },
+
+  // Pourquoi ce téléchargement n'a-t-il pas été capturé ?
+  diagnose(item) {
+    if (!VT_CAPTURE_DEBUG) return 'diagnostic désactivé';
+    const wanted = [item.finalUrl, item.url].filter(Boolean);
+    const hits = this._recent.filter((r) => wanted.includes(r.url));
+    if (!hits.length) {
+      return 'aucune requête réseau observée pour cette URL — servie depuis le '
+        + 'cache, ou téléchargement hors webRequest (blob:, data:, reprise)';
+    }
+    const types = [...new Set(hits.map((h) => h.type))].join(', ');
+    return `requête(s) vue(s), type(s) : ${types} — hors du périmètre intercepté `
+      + `(main_frame, other)`;
   },
 
   _header(details, name) {

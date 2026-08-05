@@ -200,6 +200,7 @@ browser.downloads.onChanged.addListener(async (delta) => {
         // le disque, et un verdict « sain » sur d'autres octets serait un
         // mensonge. On le signale honnêtement.
         console.warn("Aucun flux capturé pour ce téléchargement — non vérifiable");
+        console.warn("[Diagnostic]", downloadCapture.diagnose(item));
         VTUtils.notify(
           `vt-unverified-${item.id}`,
           VTUtils.t('notifUnverified'),
