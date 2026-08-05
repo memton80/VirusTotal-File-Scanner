@@ -178,5 +178,14 @@
   },
   "linkReport": {
     "message": "Rapporto VirusTotal"
+  },
+  "notifUnverified": {
+    "message": "File non verificato"
+  },
+  "notifUnverifiedMsg": {
+    "message": "Non è stato possibile osservarne il contenuto durante il download. NON è stato analizzato: analizzalo manualmente in caso di dubbio."
+  },
+  "statusSkippedUnverified": {
+    "message": "Non verificato"
   }
 }

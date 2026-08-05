@@ -1,0 +1,113 @@
+# Branche `alpha` — correction du scan sur les mauvais octets
+
+Branche expérimentale, partie de `main`. **Ne pas publier en l'état** : le
+mécanisme central ne peut pas être validé sans un Firefox réel.
+
+## Le problème corrigé
+
+L'extension ne lisait pas le fichier téléchargé : elle **re-téléchargeait
+l'URL** (`fetch(url, {credentials: 'include'})`) et analysait cette seconde
+réponse.
+
+Conséquence : rien ne garantissait que les octets analysés soient ceux écrits
+sur le disque. Un serveur pouvait servir un malware au navigateur, puis un
+fichier propre à la requête de l'extension — détectable par le timing, le
+`Referer`, l'absence de jeton à usage unique, ou simplement en servant deux
+contenus différents. L'utilisateur voyait « fichier sain » pour un fichier
+jamais analysé.
+
+Le re-téléchargement rejouait aussi la requête **avec les cookies de
+l'utilisateur, vers n'importe quel domaine** (`<all_urls>`).
+
+## L'approche
+
+Hacher les octets **pendant** leur descente vers le disque, via
+`webRequest.filterResponseData()` (spécifique à Firefox). Le hash porte alors,
+par construction, sur le fichier réel. Plus aucune seconde requête.
+
+- `sha256.js` — SHA-256 incrémental. WebCrypto ne sait pas hacher en flux
+  (`digest()` exige le message entier) ; il fallait une implémentation
+  `update()`/`digest()`. Conforme à `node:crypto` sur 424 cas, y compris
+  au-delà de 512 Mio où la longueur déborde un entier 32 bits.
+- `downloadCapture.js` — interception, détection des téléchargements,
+  bufferisation plafonnée, corrélation avec `downloads.onChanged`.
+- `background.js` — le re-téléchargement a disparu.
+
+### Effets de bord favorables
+
+- **Mémoire** : le hachage coûte désormais 64 octets quelle que soit la taille
+  du fichier. L'ancien code bufferisait le blob entier (jusqu'à 512 Mo) puis le
+  dupliquait via `arrayBuffer()`, soit ~1 Go de pointe. La limite de 512 Mo
+  au-delà de laquelle un fichier n'était plus vérifié du tout disparaît.
+- **CSP** : `connect-src` passe de `https://www.virustotal.com https://*` à
+  `https://www.virustotal.com` seul. Le `https://*` rendait la restriction
+  décorative ; l'extension ne joignant plus que VirusTotal, il devient inutile.
+
+### Ce qui est refusé volontairement
+
+Quand aucun flux n'a pu être observé (fichier servi depuis le cache HTTP,
+reprise de téléchargement, source non-HTTP), l'extension affiche **« Fichier
+non vérifié »** et n'analyse rien. Elle ne retombe **jamais** sur le
+re-téléchargement : un verdict « sain » calculé sur d'autres octets serait pire
+que pas de verdict du tout.
+
+## Ce qui est testé, et ce qui ne l'est pas
+
+`node tests/sha256.test.js` (424 cas, `VT_SLOW=1` pour le cas > 512 Mio)
+`node tests/downloadCapture.test.js` (48 cas)
+
+Les tests de capture s'appuient sur un `StreamFilter` **simulé**. Ils valident
+la logique de l'extension — intégrité du pass-through, exactitude du hash,
+plafonds mémoire, corrélation, comportement en échec — mais **pas** le
+comportement réel de l'API Firefox.
+
+Un bug trouvé par ces tests mérite d'être signalé : `_fail()` déconnectait le
+filtre *avant* que le chunk en cours soit réécrit, ce qui faisait **arriver le
+fichier tronqué sur le disque**. L'ordre lecture → réécriture → abandon est
+maintenant impératif et commenté comme tel dans `downloadCapture.js`.
+
+## Protocole de test manuel (à faire dans Firefox)
+
+`about:debugging` → « Charger un module temporaire » → `manifest.json`.
+
+Vérifier dans l'ordre :
+
+1. **Intégrité avant tout.** Télécharger un fichier dont le SHA-256 est connu
+   (une ISO Linux et sa somme officielle). Comparer le hash du fichier sur le
+   disque à celui affiché par l'extension. **S'ils diffèrent, tout le reste est
+   sans objet.** Vérifier aussi que le fichier s'ouvre correctement.
+2. **Réponses compressées.** Télécharger un fichier servi avec
+   `Content-Encoding: gzip`. C'est l'hypothèse la plus fragile du dispositif :
+   le code suppose que `StreamFilter` délivre les octets **après** décodage,
+   donc identiques à ceux écrits sur le disque. Si le hash diverge ici,
+   il faut traiter le cas explicitement.
+3. **Navigation intacte.** Naviguer normalement une dizaine de minutes. Le
+   filtre ne doit s'attacher qu'aux téléchargements ; aucune page ne doit
+   blanchir, ralentir ou se tronquer.
+4. **Gros fichier** (> 32 Mo) : hash calculé, pas d'upload, mémoire stable.
+5. **Formes de téléchargement** : clic sur lien, « Enregistrer la cible sous »,
+   lien avec attribut `download`, téléchargement après redirection,
+   téléchargement depuis un onglet privé.
+6. **Cas « non vérifié »** : re-télécharger un fichier déjà en cache HTTP
+   (Ctrl+clic sur le même lien) — doit afficher « non vérifié », pas un faux
+   « sain ».
+7. **Annulation / coupure réseau** en cours de téléchargement : pas de verdict,
+   pas de fuite mémoire (`about:memory`).
+
+## Points ouverts
+
+- **Permissions.** `webRequest`, `webRequestBlocking` et
+  `webRequestFilterResponse` sont scrutées de près par les relecteurs AMO. La
+  justification est solide, mais la revue sera plus longue.
+- **Bruit potentiel.** Si beaucoup de téléchargements légitimes retombent en
+  « non vérifié », il faudra affiner la détection dans `_looksLikeDownload()`
+  plutôt que réintroduire le re-téléchargement.
+- **Fichiers sensibles.** Leurs octets transitent brièvement en mémoire avant
+  d'être jetés par `discardFor()` — jamais hachés, jamais envoyés, jamais
+  écrits. C'est une légère régression face à l'ancien code, qui les écartait
+  avant de télécharger quoi que ce soit. Les filtrer dès `onHeadersReceived`
+  supposerait d'appliquer la liste de mots-clés au nom deviné depuis
+  `Content-Disposition`, avec le risque d'un « non vérifié » trompeur.
+- Les constats 3 à 22 de la revue de sécurité restent entiers sur cette
+  branche, en particulier le filtre de fichiers sensibles (constat n°4) qui
+  bloque `video.mp4` ou `guide.pdf` sur le mot-clé `id`.

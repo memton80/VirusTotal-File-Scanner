@@ -4,11 +4,11 @@ const VT_UPLOAD_ENDPOINT = "https://www.virustotal.com/api/v3/files";
 const VT_ANALYSIS_ENDPOINT = "https://www.virustotal.com/api/v3/analyses";
 const VT_FILE_ENDPOINT = "https://www.virustotal.com/api/v3/files";
 
-// Limite d'upload de l'API publique VirusTotal
+// Limite d'upload de l'API publique VirusTotal.
+// Il n'existe plus de limite pour le hachage : depuis que l'empreinte est
+// calculée en flux pendant le téléchargement (downloadCapture + VTSha256),
+// elle coûte 64 octets de mémoire quelle que soit la taille du fichier.
 const VT_MAX_UPLOAD_SIZE = 32 * 1024 * 1024;
-// Au-delà, on renonce même au lookup par hash (arrayBuffer() dupliquerait
-// un blob déjà énorme en mémoire)
-const VT_MAX_HASH_SIZE = 512 * 1024 * 1024;
 
 console.log(`VirusTotal Scanner loaded (v${browser.runtime.getManifest().version})`);
 
@@ -164,6 +164,9 @@ browser.downloads.onChanged.addListener(async (delta) => {
     // === VÉRIFICATION FICHIER SENSIBLE ===
     if (containsSensitiveKeywords(cleanFilename)) {
       console.log("[FILTRE] Fichier sensible détecté, scan annulé:", cleanFilename);
+      // Libère immédiatement les octets capturés en mémoire : ce fichier ne
+      // sera ni haché, ni interrogé, ni envoyé.
+      downloadCapture.discardFor(item);
       VTUtils.notify(
         `vt-sensitive-${item.id}`,
         VTUtils.t('notifSensitiveFile'),
@@ -183,27 +186,38 @@ browser.downloads.onChanged.addListener(async (delta) => {
     }
 
     try {
-      console.log("Tentative de fetch du fichier:", url);
-      
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 60000);
-      
-      const resp = await fetch(url, { 
-        credentials: 'include',
-        signal: controller.signal
-      });
-      
-      clearTimeout(timeoutId);
-      console.log("Fetch response:", resp.status, resp.ok);
-      
-      if (!resp.ok) {
-        throw new Error(`Échec téléchargement (${resp.status}): ${resp.statusText}`);
+      // Les octets ont été hachés à la volée pendant le téléchargement, par
+      // downloadCapture. AUCUNE seconde requête réseau n'est émise ici : c'est
+      // précisément ce qui garantit que l'empreinte analysée correspond au
+      // fichier réellement écrit sur le disque, et non à ce qu'un serveur
+      // voudrait bien resservir à l'extension.
+      const captured = await downloadCapture.takeFor(item);
+
+      if (!captured) {
+        // Aucun flux observé : fichier servi depuis le cache HTTP, reprise de
+        // téléchargement, source non-HTTP, ou interception indisponible.
+        // On NE re-télécharge PAS — la réponse pourrait différer du fichier sur
+        // le disque, et un verdict « sain » sur d'autres octets serait un
+        // mensonge. On le signale honnêtement.
+        console.warn("Aucun flux capturé pour ce téléchargement — non vérifiable");
+        VTUtils.notify(
+          `vt-unverified-${item.id}`,
+          VTUtils.t('notifUnverified'),
+          `${safeFilename}\n${VTUtils.t('notifUnverifiedMsg')}`
+        );
+        await scanHistory.save({
+          filename: cleanFilename,
+          detections: -1,
+          totalEngines: 0,
+          skipped: true,
+          reason: 'unverified'
+        });
+        return;
       }
-      
-      const blob = await resp.blob();
-      console.log(`Blob récupéré, taille: ${blob.size} bytes (${(blob.size/1024/1024).toFixed(2)} MB)`);
-      
-      if (blob.size === 0) {
+
+      console.log(`Capture: ${captured.size} octets (${(captured.size/1024/1024).toFixed(2)} MB)`);
+
+      if (captured.size === 0) {
         console.log("Fichier vide");
         VTUtils.notify(
           `vt-empty-${item.id}`,
@@ -213,26 +227,17 @@ browser.downloads.onChanged.addListener(async (delta) => {
         return;
       }
 
-      if (blob.size > VT_MAX_HASH_SIZE) {
-        console.log("Fichier trop gros, même pour un lookup par hash");
-        VTUtils.notify(
-          `vt-size-${item.id}`,
-          VTUtils.t('notifFileTooLarge'),
-          `${(blob.size / 1024 / 1024).toFixed(2)} ${VTUtils.t('notifFileTooLargeMsg')}`
-        );
-        return;
-      }
-
-      // Trop gros pour l'upload (limite API) : le lookup par hash reste
-      // possible, un fichier déjà connu de VirusTotal sera quand même vérifié
-      const tooLargeForUpload = blob.size > VT_MAX_UPLOAD_SIZE;
+      // Plus de limite de taille pour le hachage : il est calculé en flux, à
+      // mémoire constante. Seul l'upload reste borné par l'API VirusTotal.
+      // hashOnly = les octets n'ont pas été conservés (fichier > 32 Mo ou
+      // budget mémoire global atteint) ; l'empreinte, elle, est complète.
+      const tooLargeForUpload = captured.hashOnly;
 
       // Mode vérification seule : le fichier ne sera jamais envoyé
       const lookupOnly = await VTUtils.isLookupOnlyEnabled();
 
-      // Calcul SHA-256 et vérification cache
-      const sha256 = await VTUtils.calculateSHA256(blob);
-      
+      const sha256 = captured.sha256;
+
       if (sha256) {
         // Vérifier le cache local d'abord
         const cached = await scanCache.get(sha256);
@@ -352,37 +357,19 @@ browser.downloads.onChanged.addListener(async (delta) => {
         `${VTUtils.t('notifScanStartMsg')}\n"${safeFilename}"`
       );
       
-      await uploadBlobToVT(blob, apiKey, { 
-        ...item, 
+      await uploadBlobToVT(captured.blob, apiKey, {
+        ...item,
         filename: cleanFilename,
         sha256: sha256
       });
-      
+
     } catch (e) {
-      console.error("Échec du fetch:", e);
-      
-      if (e.name === 'AbortError') {
-        console.log("Timeout du fetch");
-        VTUtils.notify(
-          `vt-timeout-${item.id}`,
-          VTUtils.t('notifTimeout'),
-          VTUtils.t('notifTimeoutMsg')
-        );
-      } else if (e.message.includes('NetworkError') || e.message.includes('CORS')) {
-        console.log("Erreur CORS/Network");
-        VTUtils.notify(
-          `vt-manual-${item.id}`, 
-          VTUtils.t('notifManualScan'),
-          `"${safeFilename}"`
-        );
-      } else {
-        console.error("Erreur inconnue:", e);
-        VTUtils.notify(
-          `vt-fetch-error-${item.id}`,
-          VTUtils.t('notifFetchError'),
-          e.message.substring(0, 100)
-        );
-      }
+      console.error("Échec du traitement du téléchargement:", e);
+      VTUtils.notify(
+        `vt-fetch-error-${item.id}`,
+        VTUtils.t('notifFetchError'),
+        e.message.substring(0, 100)
+      );
     }
 
   } catch (err) {
@@ -392,8 +379,12 @@ browser.downloads.onChanged.addListener(async (delta) => {
 
 // === Upload vers VirusTotal ===
 async function uploadBlobToVT(blob, apiKey, itemMeta = {}) {
+  if (!blob || typeof blob.size !== 'number') {
+    console.error("Upload demandé sans octets — abandon");
+    return;
+  }
   console.log(`Upload vers VT: ${blob.size} bytes`);
-  
+
   try {
     await rateLimiter.checkAndWait();
   } catch (e) {
@@ -919,6 +910,14 @@ async function fetchFileReportBySha(sha256, apiKey, itemMeta) {
 }
 
 // === INITIALISATION ===
+// L'interception doit être enregistrée au chargement du script, pas dans un
+// bloc asynchrone : un listener webRequest posé trop tard raterait les
+// téléchargements déclenchés juste après le réveil du background script.
+const captureReady = downloadCapture.start();
+if (!captureReady) {
+  console.error("[Capture] Interception indisponible — aucun fichier ne pourra être vérifié");
+}
+
 (async () => {
   console.log("Initialisation de l'extension...");
   await updateIcon();

@@ -179,7 +179,9 @@ async function renderLast() {
         cancelledBanner.className = 'cancelled-banner';
         cancelledBanner.textContent = isSensitive
           ? VTUtils.t('statusCancelled')
-          : VTUtils.t('statusNotUploaded');
+          : (reason === 'unverified'
+              ? VTUtils.t('statusSkippedUnverified')
+              : VTUtils.t('statusNotUploaded'));
         itemDiv.appendChild(cancelledBanner);
 
         const itemHeader = document.createElement('div');
@@ -208,7 +210,7 @@ async function renderLast() {
         let statusIcon;
         if (isSensitive) {
           statusIcon = VTIcons.shieldAlert(18);
-        } else if (reason === 'too_large') {
+        } else if (reason === 'too_large' || reason === 'unverified') {
           statusIcon = VTIcons.alertTriangle(18);
         } else {
           statusIcon = VTIcons.helpCircle(18);
@@ -233,7 +235,7 @@ async function renderLast() {
         skipBadge.className = 'detection-badge skipped';
         let badgeIcon;
         if (isSensitive) badgeIcon = VTIcons.shieldCheck(12);
-        else if (reason === 'too_large') badgeIcon = VTIcons.alertTriangle(12);
+        else if (reason === 'too_large' || reason === 'unverified') badgeIcon = VTIcons.alertTriangle(12);
         else badgeIcon = VTIcons.helpCircle(12);
         badgeIcon.style.verticalAlign = 'middle';
         badgeIcon.style.marginRight = '4px';
@@ -241,6 +243,7 @@ async function renderLast() {
         let badgeKey = 'statusSkippedSensitive';
         if (reason === 'lookup_only') badgeKey = 'statusSkippedLookupOnly';
         else if (reason === 'too_large') badgeKey = 'statusSkippedTooLarge';
+        else if (reason === 'unverified') badgeKey = 'statusSkippedUnverified';
         skipBadge.appendChild(document.createTextNode(' ' + VTUtils.t(badgeKey)));
 
         itemMeta.appendChild(itemDate);

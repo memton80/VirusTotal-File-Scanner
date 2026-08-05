@@ -440,5 +440,14 @@
   },
   "linkReport": {
     "message": "VirusTotal report"
+  },
+  "notifUnverified": {
+    "message": "File not verified"
+  },
+  "notifUnverifiedMsg": {
+    "message": "Its content could not be observed while downloading. It was NOT checked — scan it manually if in doubt."
+  },
+  "statusSkippedUnverified": {
+    "message": "Not verified"
   }
 }
