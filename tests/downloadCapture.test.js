@@ -13,7 +13,8 @@ const { downloadCapture, VT_CAPTURE_MAX_BUFFER } = require('../downloadCapture.j
 
 let pass = 0, fail = 0;
 const quiet = { log: console.log, warn: console.warn, error: console.error };
-console.warn = () => {}; console.log = () => {};
+console.warn = () => {}; console.log = () => {}; console.debug = () => {};
+console.group = () => {}; console.groupEnd = () => {};
 
 function check(label, actual, expected) {
   if (actual === expected) { pass++; return; }
@@ -66,6 +67,8 @@ function makeApi() {
 
 function reset() {
   downloadCapture._recent = [];
+  downloadCapture._trace = [];
+  downloadCapture._finished = [];
   downloadCapture._byRequestId.clear();
   downloadCapture._totalBuffered = 0;
 }
@@ -384,6 +387,39 @@ function simulate(api, opts) {
     check('precoce: PASS-THROUGH INTACT', f.bytes().equals(data) ? 'ok' : 'CORROMPU', 'ok');
     const cap = await downloadCapture.takeFor({ url: 'https://ex.com/early.bin' }, 60);
     check('precoce: aucun hash mensonger', String(cap), 'null');
+  }
+
+  // --- 16. Divergence d'URL : meme ressource, query different ---
+  // Cas reel observe sur un asset GitHub : l'URL vue par webRequest et celle
+  // rapportee par le DownloadItem different dans leur query signee.
+  {
+    reset();
+    const api = makeApi();
+    downloadCapture.start(api);
+    const data = crypto.randomBytes(80000);
+    const vue = 'https://release-assets.example.com/asset/7z.exe?sig=AAA%3BNaNilename%3D7z.exe';
+    const rapportee = 'https://release-assets.example.com/asset/7z.exe?sig=AAA%3B%20filename%3D7z.exe';
+    simulate(api, {
+      requestId: '16', url: vue,
+      headers: { 'content-type': 'application/octet-stream' }, data
+    });
+    const cap = await downloadCapture.takeFor({ url: rapportee });
+    check('divergence: appariee malgre la query', String(cap !== null), 'true');
+    check('divergence: hash exact', cap && cap.sha256, crypto.createHash('sha256').update(data).digest('hex'));
+  }
+
+  // --- 17. Ressources distinctes : pas d'appariement abusif ---
+  {
+    reset();
+    const api = makeApi();
+    downloadCapture.start(api);
+    simulate(api, {
+      requestId: '17', url: 'https://ex.com/a/fichier-A.bin',
+      headers: { 'content-type': 'application/octet-stream' },
+      data: crypto.randomBytes(1000)
+    });
+    const cap = await downloadCapture.takeFor({ url: 'https://ex.com/a/fichier-B.bin' }, 60);
+    check('distinctes: aucun appariement', String(cap), 'null');
   }
 
   quiet.log(`\n${pass} reussis, ${fail} echoues`);

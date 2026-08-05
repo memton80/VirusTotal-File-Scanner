@@ -201,6 +201,7 @@ browser.downloads.onChanged.addListener(async (delta) => {
         // mensonge. On le signale honnêtement.
         console.warn("Aucun flux capturé pour ce téléchargement — non vérifiable");
         console.warn("[Diagnostic]", downloadCapture.diagnose(item));
+        downloadCapture.report(item);
         VTUtils.notify(
           `vt-unverified-${item.id}`,
           VTUtils.t('notifUnverified'),

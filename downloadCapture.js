@@ -39,12 +39,34 @@ const VT_INLINE_MIME = /^(?:text\/|image\/|audio\/|video\/|font\/|application\/(
 // À retirer avant toute publication.
 const VT_CAPTURE_DEBUG = true;
 const VT_CAPTURE_RECENT_MAX = 400;
+const VT_CAPTURE_TRACE_MAX = 1200;
+const VT_CAPTURE_FINISHED_MAX = 20;
+
+// Raccourcit une URL pour les journaux sans la rendre méconnaissable :
+// les URL signées (GitHub, S3) font plusieurs centaines de caractères.
+function vtShortUrl(url) {
+  if (typeof url !== 'string') return String(url);
+  if (url.length <= 120) return url;
+  return `${url.slice(0, 90)}…[+${url.length - 120}]…${url.slice(-30)}`;
+}
 
 const downloadCapture = {
   _byRequestId: new Map(),
   _totalBuffered: 0,
+  // Traces d'événements, toutes requêtes confondues.
+  _trace: [],
+  // Captures terminées ou échouées, conservées pour le diagnostic a posteriori.
+  _finished: [],
   _api: null,
   _recent: [],
+
+  _t(requestId, event, extra) {
+    if (!VT_CAPTURE_DEBUG) return;
+    const rec = { t: Date.now(), requestId, event, ...(extra || {}) };
+    this._trace.push(rec);
+    if (this._trace.length > VT_CAPTURE_TRACE_MAX) this._trace.shift();
+    console.debug(`[Capture:${requestId}] ${event}`, extra || '');
+  },
 
   // `api` injectable pour les tests hors navigateur.
   start(api) {
@@ -81,14 +103,32 @@ const downloadCapture = {
     // ralentit rien, il note seulement quelles requêtes Firefox a émises. Sans
     // lui, un téléchargement non capturé est indiscernable d'une requête qui
     // n'a jamais eu lieu.
-    if (VT_CAPTURE_DEBUG && this._api.onBeforeRequest) {
-      this._api.onBeforeRequest.addListener(
-        (details) => {
-          this._recent.push({ url: details.url, type: details.type });
-          if (this._recent.length > VT_CAPTURE_RECENT_MAX) this._recent.shift();
-        },
-        { urls: ['http://*/*', 'https://*/*'] }
-      );
+    if (VT_CAPTURE_DEBUG) {
+      const all = { urls: ['http://*/*', 'https://*/*'] };
+
+      this._api.onBeforeRequest.addListener((d) => {
+        this._recent.push({ url: d.url, type: d.type, requestId: d.requestId });
+        if (this._recent.length > VT_CAPTURE_RECENT_MAX) this._recent.shift();
+      }, all);
+
+      // Cycle de vie complet. Chaque écouteur est facultatif : le banc d'essai
+      // hors navigateur n'en fournit qu'une partie.
+      const watch = (name, extract) => {
+        const ev = this._api[name];
+        if (!ev || typeof ev.addListener !== 'function') return;
+        ev.addListener((d) => {
+          try { this._t(d.requestId, name, extract(d)); } catch (e) { /* jamais bloquer */ }
+        }, all);
+      };
+
+      watch('onBeforeRedirect', (d) => ({
+        de: vtShortUrl(d.url), vers: vtShortUrl(d.redirectUrl), code: d.statusCode
+      }));
+      watch('onResponseStarted', (d) => ({
+        code: d.statusCode, depuisCache: d.fromCache, type: d.type
+      }));
+      watch('onCompleted', (d) => ({ code: d.statusCode, depuisCache: d.fromCache }));
+      watch('onErrorOccurred', (d) => ({ erreur: d.error }));
     }
 
     console.log('[Capture] Interception des téléchargements active');
@@ -98,15 +138,86 @@ const downloadCapture = {
   // Pourquoi ce téléchargement n'a-t-il pas été capturé ?
   diagnose(item) {
     if (!VT_CAPTURE_DEBUG) return 'diagnostic désactivé';
+
     const wanted = [item.finalUrl, item.url].filter(Boolean);
-    const hits = this._recent.filter((r) => wanted.includes(r.url));
-    if (!hits.length) {
+    const vues = this._recent.filter((r) => wanted.includes(r.url));
+    const archivees = this._finished.filter((c) => wanted.includes(c.url));
+    const vivantes = [...this._byRequestId.values()].filter((c) => wanted.includes(c.url));
+
+    if (archivees.length) {
+      const c = archivees[archivees.length - 1];
+      if (c.failed) {
+        return `une capture existait mais a ÉCHOUÉ : « ${c.error} » `
+          + `(état ${c.state}, ${c.chunks} chunks, ${c.size} octets)`;
+      }
+      return `une capture existait (état ${c.state}, ${c.size} octets) mais n'a pas `
+        + `été appariée — probable divergence d'URL entre webRequest et le DownloadItem`;
+    }
+
+    if (vivantes.length) {
+      const c = vivantes[0];
+      return `capture encore en cours au moment de la demande (état ${c.state}, `
+        + `${c.size} octets)`;
+    }
+
+    if (!vues.length) {
+      // Y a-t-il une capture dont l'URL RESSEMBLE à celle du téléchargement ?
+      // C'est la signature d'un problème d'appariement, pas d'interception.
+      const proches = [...this._finished, ...this._byRequestId.values()]
+        .filter((c) => c.url && wanted.some((w) => this._sameResource(w, c.url)));
+      if (proches.length) {
+        return `aucune correspondance exacte d'URL, mais ${proches.length} capture(s) `
+          + `pointent vers la même ressource — DIVERGENCE D'URL. `
+          + `téléchargement=${vtShortUrl(wanted[0])} capture=${vtShortUrl(proches[0].url)}`;
+      }
       return 'aucune requête réseau observée pour cette URL — servie depuis le '
         + 'cache, ou téléchargement hors webRequest (blob:, data:, reprise)';
     }
-    const types = [...new Set(hits.map((h) => h.type))].join(', ');
-    return `requête(s) vue(s), type(s) : ${types} — hors du périmètre intercepté `
-      + `(main_frame, other)`;
+
+    const types = [...new Set(vues.map((h) => h.type))].join(', ');
+    const intercepte = vues.some((h) => ['main_frame', 'other'].includes(h.type));
+    return `requête(s) vue(s), type(s) : ${types} — `
+      + (intercepte
+        ? 'dans le périmètre, mais aucune capture ne lui correspond'
+        : 'hors du périmètre intercepté (main_frame, other)');
+  },
+
+  // Deux URL désignent-elles la même ressource ? Les URL signées (GitHub, S3)
+  // portent des jetons et des paramètres qui peuvent différer d'un observateur
+  // à l'autre alors que le fichier visé est le même.
+  _sameResource(a, b) {
+    if (a === b) return true;
+    try {
+      const ua = new URL(a);
+      const ub = new URL(b);
+      return ua.origin === ub.origin && ua.pathname === ub.pathname;
+    } catch {
+      return false;
+    }
+  },
+
+  // Vidange complète des traces pour un téléchargement donné : c'est ce que
+  // background.js affiche quand une capture manque à l'appel.
+  report(item) {
+    if (!VT_CAPTURE_DEBUG) return;
+    const wanted = [item.finalUrl, item.url].filter(Boolean);
+    console.group('[Capture] Rapport de diagnostic');
+    console.log('Conclusion :', this.diagnose(item));
+    console.log('URL du DownloadItem :', wanted);
+    console.log('Captures vivantes :', [...this._byRequestId.values()].map((c) => ({
+      requestId: c.requestId, etat: c.state, done: c.done, failed: c.failed,
+      erreur: c.error, octets: c.size, url: vtShortUrl(c.url)
+    })));
+    console.log('Captures terminées :', this._finished.map((c) => ({
+      requestId: c.requestId, etat: c.state, done: c.done, failed: c.failed,
+      erreur: c.error, octets: c.size, chunks: c.chunks, url: vtShortUrl(c.url)
+    })));
+    console.log('Requêtes récentes vers la même ressource :',
+      this._recent
+        .filter((r) => wanted.some((w) => this._sameResource(w, r.url)))
+        .map((r) => ({ requestId: r.requestId, type: r.type, url: vtShortUrl(r.url) })));
+    console.log('Traces (30 dernières) :', this._trace.slice(-30));
+    console.groupEnd();
   },
 
   _header(details, name) {
@@ -174,10 +285,38 @@ const downloadCapture = {
       // attend cette promesse plutôt que de conclure trop tôt « non vérifié ».
       capture.settled = new Promise((resolve) => { capture._settle = resolve; });
 
-      const filter = this._api.filterResponseData(details.requestId);
+      this._t(details.requestId, 'onBeforeRequest', {
+        type: details.type, url: vtShortUrl(details.url), methode: details.method
+      });
+
+      let filter;
+      try {
+        filter = this._api.filterResponseData(details.requestId);
+      } catch (e) {
+        this._t(details.requestId, 'filterResponseData A LEVE', { erreur: String(e && e.message || e) });
+        throw e;
+      }
       capture.filter = filter;
+      this._t(details.requestId, 'filtre cree', { status: filter.status });
+
+      filter.onstart = () => {
+        this._t(capture.requestId, 'filtre demarre', {
+          status: filter.status, etat: capture.state
+        });
+      };
 
       filter.ondata = (event) => {
+        capture.chunkCount = (capture.chunkCount || 0) + 1;
+        // Les premiers chunks et un sur cent ensuite : assez pour voir démarrer
+        // le flux sans noyer la console sur un fichier de 700 Mo.
+        if (capture.chunkCount <= 3 || capture.chunkCount % 100 === 0) {
+          this._t(capture.requestId, 'chunk', {
+            n: capture.chunkCount,
+            octets: event.data && event.data.byteLength,
+            cumul: capture.size,
+            etat: capture.state
+          });
+        }
         // ORDRE IMPÉRATIF — ne pas réorganiser.
         // 1) nos lectures, 2) la réécriture du chunk, 3) seulement ensuite un
         // éventuel abandon. _fail() appelle disconnect(), et tout chunk déjà
@@ -219,12 +358,23 @@ const downloadCapture = {
           this._fail(capture, e);
         } finally {
           try { filter.close(); } catch (e) { /* déjà fermé */ }
+          this._t(capture.requestId, 'filtre arrete', {
+            etat: capture.state, octets: capture.size,
+            chunks: capture.chunkCount || 0, sha256: capture.sha256 || null
+          });
+          this._archive(capture);
           capture._settle();
         }
       };
 
       filter.onerror = () => {
-        this._fail(capture, new Error(filter.error || 'erreur du filtre'));
+        // filter.error est parfois vide : conserver aussi filter.status, qui
+        // dit à quel stade le filtre s'est arrêté.
+        this._t(capture.requestId, 'filtre EN ERREUR', {
+          erreur: filter.error || '(vide)', status: filter.status,
+          etat: capture.state, octets: capture.size
+        });
+        this._fail(capture, new Error(filter.error || `erreur du filtre (status=${filter.status})`));
       };
 
       this._byRequestId.set(details.requestId, capture);
@@ -242,9 +392,27 @@ const downloadCapture = {
   _onHeadersReceived(details) {
     try {
       const capture = this._byRequestId.get(details.requestId);
-      if (!capture || capture.state !== 'pending') return {};
+      if (!capture || capture.state !== 'pending') {
+        this._t(details.requestId, 'onHeadersReceived SANS CAPTURE', {
+          code: details.statusCode, type: details.type,
+          etat: capture ? capture.state : 'aucune capture'
+        });
+        return {};
+      }
 
-      if (!this._looksLikeDownload(details)) {
+      const estTelechargement = this._looksLikeDownload(details);
+      this._t(details.requestId, 'onHeadersReceived', {
+        code: details.statusCode,
+        type: details.type,
+        contentType: this._header(details, 'content-type') || '(absent)',
+        disposition: this._header(details, 'content-disposition') || '(absent)',
+        encoding: this._header(details, 'content-encoding') || '(aucun)',
+        longueur: this._header(details, 'content-length') || '(inconnue)',
+        decision: estTelechargement ? 'CAPTURER' : 'se retirer',
+        url: vtShortUrl(details.url)
+      });
+
+      if (!estTelechargement) {
         capture.state = 'bypass';
         this._byRequestId.delete(details.requestId);
         this._dropBuffer(capture);
@@ -297,12 +465,33 @@ const downloadCapture = {
     capture.hasBytes = false;
   },
 
+  // Conserve une trace des captures terminées : sans cela, une capture qui a
+  // échoué disparaît et le diagnostic ne peut plus dire ce qui s'est passé.
+  _archive(capture) {
+    if (!VT_CAPTURE_DEBUG || capture._archived) return;
+    capture._archived = true;
+    this._finished.push({
+      requestId: capture.requestId,
+      url: capture.url,
+      state: capture.state,
+      done: capture.done,
+      failed: capture.failed,
+      error: capture.error,
+      size: capture.size,
+      chunks: capture.chunkCount || 0,
+      sha256: capture.sha256 || null,
+      at: Date.now()
+    });
+    if (this._finished.length > VT_CAPTURE_FINISHED_MAX) this._finished.shift();
+  },
+
   _fail(capture, err) {
     if (capture.failed) return;
     capture.failed = true;
     capture.error = err && err.message ? err.message : String(err);
     this._dropBuffer(capture);
-    console.warn(`[Capture] Capture abandonnée (${capture.url}):`, capture.error);
+    this._archive(capture);
+    console.warn(`[Capture] Capture abandonnée (${vtShortUrl(capture.url)}):`, capture.error);
     if (capture.filter && !capture.detached) {
       capture.detached = true;
       // disconnect() laisse le reste du flux filer vers le disque intact.
@@ -336,12 +525,21 @@ const downloadCapture = {
     const wanted = [item.finalUrl, item.url].filter(Boolean);
     let found = null;
 
-    for (const [id, c] of this._byRequestId) {
-      if (c.failed) continue;
-      if (wanted.includes(c.url)) {
+    // Deux passes. L'égalité stricte d'abord ; à défaut, même origine et même
+    // chemin. Les URL signées (GitHub, S3) portent des jetons et des paramètres
+    // d'échappement qui diffèrent entre ce que voit webRequest et ce que
+    // rapporte le DownloadItem, alors qu'il s'agit du même fichier.
+    for (const match of [
+      (c) => wanted.includes(c.url),
+      (c) => wanted.some((w) => this._sameResource(w, c.url))
+    ]) {
+      for (const [id, c] of this._byRequestId) {
+        if (c.failed || c.state === 'bypass') continue;
+        if (!match(c)) continue;
         // La plus récente gagne (téléchargements répétés de la même URL).
         if (!found || c.startedAt > found.capture.startedAt) found = { id, capture: c };
       }
+      if (found) break;
     }
 
     if (!found) return null;
