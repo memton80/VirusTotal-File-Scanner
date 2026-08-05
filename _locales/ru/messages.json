@@ -181,5 +181,14 @@
   },
   "linkReport": {
     "message": "Отчёт VirusTotal"
+  },
+  "notifUnverified": {
+    "message": "Файл не проверен"
+  },
+  "notifUnverifiedMsg": {
+    "message": "Не удалось получить его содержимое во время загрузки. Он НЕ был проверен — при сомнениях проверьте его вручную."
+  },
+  "statusSkippedUnverified": {
+    "message": "Не проверен"
   }
 }

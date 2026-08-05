@@ -231,5 +231,14 @@
   },
   "linkReport": {
     "message": "Informe de VirusTotal"
+  },
+  "notifUnverified": {
+    "message": "Archivo no verificado"
+  },
+  "notifUnverifiedMsg": {
+    "message": "No se pudo observar su contenido durante la descarga. NO ha sido analizado: analízalo manualmente si tienes dudas."
+  },
+  "statusSkippedUnverified": {
+    "message": "No verificado"
   }
 }

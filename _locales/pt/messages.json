@@ -231,5 +231,14 @@
   },
   "linkReport": {
     "message": "Relatório VirusTotal"
+  },
+  "notifUnverified": {
+    "message": "Ficheiro não verificado"
+  },
+  "notifUnverifiedMsg": {
+    "message": "Não foi possível observar o seu conteúdo durante a transferência. NÃO foi analisado — analise-o manualmente em caso de dúvida."
+  },
+  "statusSkippedUnverified": {
+    "message": "Não verificado"
   }
 }

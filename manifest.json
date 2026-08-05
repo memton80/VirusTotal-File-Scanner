@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VirusTotal File Scanner",
-  "version": "1.8.9",
+  "version": "1.9.0a1",
   "description": "Automatically scan downloaded files with VirusTotal. 70+ antivirus engines, privacy-focused with sensitive file protection. Requires free VirusTotal API key.",
   "default_locale": "en",
   
@@ -9,7 +9,10 @@
     "downloads",
     "notifications",
     "storage",
-    "alarms"
+    "alarms",
+    "webRequest",
+    "webRequestBlocking",
+    "webRequestFilterResponse"
   ],
   
   "host_permissions": [
@@ -18,12 +21,14 @@
   ],
   
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://www.virustotal.com https://*; img-src 'self' data:; object-src 'none'"
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://www.virustotal.com; img-src 'self' data:; object-src 'none'"
   },
   
   "background": {
     "scripts": [
       "utils.js",
+      "sha256.js",
+      "downloadCapture.js",
       "cache.js",
       "rateLimiter.js",
       "history.js",
