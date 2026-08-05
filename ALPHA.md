@@ -1,7 +1,16 @@
 # Branche `alpha` — correction du scan sur les mauvais octets
 
-Branche expérimentale, partie de `main`. **Ne pas publier en l'état** : le
-mécanisme central ne peut pas être validé sans un Firefox réel.
+> ## ⛔ VERDICT : l'approche ne fonctionne pas. Ne pas fusionner.
+>
+> `webRequest.filterResponseData()` **ne peut pas observer un téléchargement**.
+> Vérifié en Firefox réel sur trois fichiers distincts. Le reste de ce document
+> décrit l'expérience et ce qu'elle a appris ; voir « Résultat de l'essai réel »
+> pour la démonstration.
+>
+> Ce qui reste valable et réutilisable : `sha256.js` (SHA-256 incrémental,
+> conforme sur 424 cas) et le constat de départ, qui lui est bien réel.
+
+Branche expérimentale, partie de `main`.
 
 ## Le problème corrigé
 
@@ -126,6 +135,49 @@ Vérifier dans l'ordre :
    « sain ».
 7. **Annulation / coupure réseau** en cours de téléchargement : pas de verdict,
    pas de fuite mémoire (`about:memory`).
+
+## Résultat de l'essai réel : la voie est fermée
+
+Trois fichiers testés en Firefox — une ISO Debian, un asset GitHub
+(`7z2602-x64.exe`) via son URL signée, et le lien `github.com` qui y redirige.
+Résultat identique à chaque fois, avec le filtre pourtant accroché dès
+`onBeforeRequest` :
+
+```
+Conclusion : une capture existait mais a ÉCHOUÉ : « Invalid request ID »
+             (état capturing, 0 chunks, 0 octets)
+```
+
+`état capturing, 0 chunks` est la preuve. Toute la chaîne a fonctionné :
+
+1. `onBeforeRequest` — filtre créé, au plus tôt possible ;
+2. `onHeadersReceived` — réponse correctement identifiée comme téléchargement,
+   décision `CAPTURER`, filtre armé ;
+3. **aucun octet n'arrive jamais**, puis `Invalid request ID`.
+
+Quand Firefox confie une réponse à son gestionnaire de téléchargements, le
+canal quitte le circuit `webRequest` et le `StreamFilter` est invalidé. Les
+octets ne transitent jamais par l'extension. Aucun déplacement d'écouteur ne
+peut y remédier : le filtre est déjà posé au premier point possible du cycle de
+vie.
+
+Preuve a contrario, cohérente : la navigation ordinaire n'est pas affectée. Les
+pages, elles, passent bien par le filtre — qui s'en retire proprement. Ce qui
+échoue est exactement, et seulement, ce qui devient un téléchargement.
+
+### Pistes pour la suite (non explorées)
+
+- **Hôte de messagerie native** — un petit programme local lit le fichier sur
+  le disque et le hache. Correct et complet, mais ce n'est plus une simple
+  extension : l'utilisateur doit installer un binaire, et la distribution AMO
+  s'en trouve nettement compliquée.
+- **Assumer le re-téléchargement, mais cesser de mentir** — garder le
+  mécanisme actuel de `main` et corriger le *discours* de l'interface :
+  « vérification de ce que sert l'URL », et non « votre fichier est sain ». Ne
+  coûte rien, ne corrige pas la faille, mais supprime la fausse assurance qui
+  en était le vrai danger.
+- **Vérification manuelle** — l'utilisateur dépose le fichier dans la page
+  d'options. Exact, mais plus automatique.
 
 ## Limite structurelle : ce que webRequest ne verra jamais
 
