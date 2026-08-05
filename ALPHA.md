@@ -29,8 +29,9 @@ par construction, sur le fichier réel. Plus aucune seconde requête.
   (`digest()` exige le message entier) ; il fallait une implémentation
   `update()`/`digest()`. Conforme à `node:crypto` sur 424 cas, y compris
   au-delà de 512 Mio où la longueur déborde un entier 32 bits.
-- `downloadCapture.js` — interception, détection des téléchargements,
-  bufferisation plafonnée, corrélation avec `downloads.onChanged`.
+- `downloadCapture.js` — interception en deux temps, détection des
+  téléchargements, bufferisation plafonnée, corrélation avec
+  `downloads.onChanged`.
 - `background.js` — le re-téléchargement a disparu.
 
 ### Effets de bord favorables
@@ -66,16 +67,48 @@ filtre *avant* que le chunk en cours soit réécrit, ce qui faisait **arriver le
 fichier tronqué sur le disque**. L'ordre lecture → réécriture → abandon est
 maintenant impératif et commenté comme tel dans `downloadCapture.js`.
 
+## Incident du premier essai réel : « Invalid request ID »
+
+La première version accrochait le filtre dans `onHeadersReceived`. En Firefox
+réel, une ISO Debian a donné :
+
+```
+[Capture] Capture abandonnée (…debian-13.1.0-amd64-netinst.iso) : Invalid request ID
+Download event: { error: {…}, id: 2 }   →   current: "interrupted"
+```
+
+`onHeadersReceived` tombe à l'instant précis où Firefox déroute la réponse vers
+le gestionnaire de téléchargements : le `StreamFilter` n'arrive plus à
+s'accrocher au canal, et **le téléchargement lui-même a été interrompu**.
+
+D'où l'architecture actuelle, en deux temps :
+
+1. `onBeforeRequest` — le filtre est accroché **avant** toute décision de
+   déroutage ou de lecture du cache. Il ne hache rien, il attend.
+2. `onHeadersReceived` — soit c'est un téléchargement et le hachage démarre,
+   soit on se retire (`disconnect()`) avant le moindre octet de corps.
+
+Effet secondaire attendu : un filtre posé dès `onBeforeRequest` est aussi créé
+avant la tentative de lecture du cache HTTP, ce qui devrait couvrir les
+fichiers servis depuis le cache — le cas de l'image qui remontait
+« non vérifié ».
+
+Le périmètre est passé de `main_frame + sub_frame + other` à
+`main_frame + other` : les sous-cadres ne produisent pas de téléchargements et
+n'ont pas à supporter un filtre.
+
 ## Protocole de test manuel (à faire dans Firefox)
 
 `about:debugging` → « Charger un module temporaire » → `manifest.json`.
 
 Vérifier dans l'ordre :
 
-1. **Intégrité avant tout.** Télécharger un fichier dont le SHA-256 est connu
-   (une ISO Linux et sa somme officielle). Comparer le hash du fichier sur le
-   disque à celui affiché par l'extension. **S'ils diffèrent, tout le reste est
-   sans objet.** Vérifier aussi que le fichier s'ouvre correctement.
+0. **Le téléchargement aboutit-il seulement ?** Reprendre l'ISO Debian qui
+   s'était interrompue. Elle doit aller à son terme, sans `Invalid request ID`
+   dans la console. C'est le préalable à tout le reste.
+1. **Intégrité.** Comparer le SHA-256 officiel de cette ISO à celui affiché par
+   l'extension. **S'ils diffèrent, tout le reste est sans objet.** Vérifier
+   aussi que le fichier s'ouvre correctement.
 2. **Réponses compressées.** Télécharger un fichier servi avec
    `Content-Encoding: gzip`. C'est l'hypothèse la plus fragile du dispositif :
    le code suppose que `StreamFilter` délivre les octets **après** décodage,

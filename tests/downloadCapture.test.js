@@ -43,11 +43,17 @@ class MockFilter {
 
 function makeApi() {
   const filters = new Map();
-  let listener = null;
+  let onBefore = null;
+  let onHeaders = null;
   return {
-    onHeadersReceived: { addListener: (fn) => { listener = fn; } },
+    onBeforeRequest: { addListener: (fn) => { onBefore = fn; } },
+    onHeadersReceived: { addListener: (fn) => { onHeaders = fn; } },
     filterResponseData: (id) => { const f = new MockFilter(); filters.set(id, f); return f; },
-    _fire: (d) => listener(d),
+    // Rejoue la séquence réelle de Firefox : le filtre est accroché AVANT la
+    // requête, la décision ne tombe qu'aux en-têtes.
+    _fire: (d) => { onBefore({ requestId: d.requestId, url: d.url, type: d.type }); onHeaders(d); },
+    _fireBeforeOnly: (d) => onBefore(d),
+    _fireHeaders: (d) => onHeaders(d),
     _filter: (id) => filters.get(id)
   };
 }
@@ -134,7 +140,11 @@ function simulate(api, opts) {
       const api = makeApi();
       downloadCapture.start(api);
       api._fire({ requestId: 'x', url: 'https://ex.com/f', type: opts.type, statusCode: opts.statusCode || 200, responseHeaders: hdr(opts.headers) });
-      check(`detection: ${label}`, String(api._filter('x') !== undefined), String(expected));
+      const f = api._filter('x');
+      // Le filtre est toujours créé en amont ; ce qui distingue un
+      // téléchargement d'une page ordinaire, c'est de ne PAS s'être retiré.
+      check(`detection: ${label} (filtre cree)`, String(f !== undefined), 'true');
+      check(`detection: ${label}`, String(f.disconnected === false), String(expected));
     }
   }
 
@@ -332,6 +342,41 @@ function simulate(api, opts) {
     const c2 = data.subarray(0, 1000);
     f.ondata({ data: c2.buffer.slice(c2.byteOffset, c2.byteOffset + 1000) });
     check('bloque: aucun octet orphelin', String(downloadCapture._totalBuffered), '0');
+  }
+
+  // --- 14. Navigation ordinaire : retrait avant tout octet, page intacte ---
+  {
+    reset();
+    const api = makeApi();
+    downloadCapture.start(api);
+    const page = Buffer.from('<!doctype html><html>…</html>'.repeat(500));
+    const f = simulate(api, {
+      requestId: '14', url: 'https://ex.com/page',
+      headers: { 'content-type': 'text/html; charset=utf-8' },
+      data: page, chunkSize: 4096
+    });
+    check('bypass: retire du flux', String(f.disconnected), 'true');
+    check('bypass: PAGE INTACTE', f.bytes().equals(page) ? 'ok' : 'CORROMPUE', 'ok');
+    check('bypass: rien en memoire', String(downloadCapture._totalBuffered), '0');
+    check('bypass: capture oubliee', String(downloadCapture._byRequestId.size), '0');
+    const cap = await downloadCapture.takeFor({ url: 'https://ex.com/page' });
+    check('bypass: aucune capture', String(cap), 'null');
+  }
+
+  // --- 15. Octets avant les en-têtes : hash ampute -> refus, flux intact ---
+  {
+    reset();
+    const api = makeApi();
+    downloadCapture.start(api);
+    const data = crypto.randomBytes(50000);
+    api._fireBeforeOnly({ requestId: '15', url: 'https://ex.com/early.bin', type: 'main_frame' });
+    const f = api._filter('15');
+    const c = data.subarray(0);
+    // Du corps arrive alors que les en-têtes ne sont pas passes
+    f.ondata({ data: c.buffer.slice(c.byteOffset, c.byteOffset + c.byteLength) });
+    check('precoce: PASS-THROUGH INTACT', f.bytes().equals(data) ? 'ok' : 'CORROMPU', 'ok');
+    const cap = await downloadCapture.takeFor({ url: 'https://ex.com/early.bin' }, 60);
+    check('precoce: aucun hash mensonger', String(cap), 'null');
   }
 
   quiet.log(`\n${pass} reussis, ${fail} echoues`);

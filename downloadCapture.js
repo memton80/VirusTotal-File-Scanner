@@ -47,9 +47,26 @@ const downloadCapture = {
       return false;
     }
 
+    const filter = { urls: ['http://*/*', 'https://*/*'], types: ['main_frame', 'other'] };
+
+    // DEUX TEMPS — l'ordre compte, et une version précédente s'y est cassé les
+    // dents. Le filtre était créé dans onHeadersReceived, c'est-à-dire à
+    // l'instant précis où Firefox déroute la réponse vers le gestionnaire de
+    // téléchargements. Le StreamFilter n'arrivait plus à s'accrocher au canal :
+    // « Invalid request ID », et le téléchargement finissait « interrupted ».
+    //
+    // On accroche donc dès onBeforeRequest, avant toute décision de déroutage
+    // ou de lecture du cache, puis on décide seulement aux en-têtes s'il faut
+    // hacher ou se retirer.
+    this._api.onBeforeRequest.addListener(
+      (details) => this._onBeforeRequest(details),
+      filter,
+      ['blocking']
+    );
+
     this._api.onHeadersReceived.addListener(
       (details) => this._onHeadersReceived(details),
-      { urls: ['http://*/*', 'https://*/*'], types: ['main_frame', 'sub_frame', 'other'] },
+      filter,
       ['blocking', 'responseHeaders']
     );
 
@@ -85,14 +102,16 @@ const downloadCapture = {
     return false;
   },
 
-  _onHeadersReceived(details) {
+  // TEMPS 1 — accrocher le filtre au plus tôt, avant que Firefox ne décide de
+  // dérouter la réponse ou de la servir depuis le cache. On ne sait pas encore
+  // s'il s'agit d'un téléchargement : le filtre reste en attente et ne hache
+  // rien tant que les en-têtes n'ont pas tranché.
+  _onBeforeRequest(details) {
     try {
-      if (!this._looksLikeDownload(details)) return {};
       if (this._byRequestId.has(details.requestId)) return {};
 
       this._evictStale();
 
-      const declared = parseInt(this._header(details, 'content-length'), 10);
       const capture = {
         requestId: details.requestId,
         url: details.url,
@@ -105,6 +124,10 @@ const downloadCapture = {
         // mémoire global : on garde alors le hash seul (lookup possible,
         // upload impossible — ce que VirusTotal refuserait de toute façon).
         hasBytes: true,
+        // 'pending' → en attente des en-têtes
+        // 'capturing' → c'est un téléchargement, on hache
+        // 'bypass' → ce n'en est pas un, on s'est retiré du flux
+        state: 'pending',
         done: false,
         failed: false,
         error: null,
@@ -115,12 +138,6 @@ const downloadCapture = {
       // asynchrones indépendants : leur ordre n'est pas garanti. takeFor()
       // attend cette promesse plutôt que de conclure trop tôt « non vérifié ».
       capture.settled = new Promise((resolve) => { capture._settle = resolve; });
-
-      // Si le serveur annonce une taille au-delà de la limite, inutile de
-      // bufferiser quoi que ce soit : on ne gardera que le hash.
-      if (Number.isFinite(declared) && declared > VT_CAPTURE_MAX_BUFFER) {
-        capture.hasBytes = false;
-      }
 
       const filter = this._api.filterResponseData(details.requestId);
       capture.filter = filter;
@@ -133,12 +150,16 @@ const downloadCapture = {
         // de l'utilisateur arriverait tronqué sur le disque.
         let readError = null;
         try {
-          if (!capture.failed) {
+          if (capture.state === 'capturing' && !capture.failed) {
             const view = new Uint8Array(event.data);
             capture.hash.update(view);
             capture.size += view.length;
             if (capture.hasBytes) this._buffer(capture, view);
+          } else if (capture.state === 'pending') {
+            // Des octets avant les en-têtes : le hash serait amputé du début.
+            readError = new Error('données reçues avant les en-têtes');
           }
+          // state === 'bypass' : on laisse simplement passer.
         } catch (e) {
           readError = e;
         }
@@ -155,7 +176,7 @@ const downloadCapture = {
 
       filter.onstop = () => {
         try {
-          if (!capture.failed) {
+          if (capture.state === 'capturing' && !capture.failed) {
             capture.sha256 = capture.hash.digest();
             capture.done = true;
           }
@@ -176,6 +197,46 @@ const downloadCapture = {
     } catch (e) {
       // Ne jamais laisser une exception remonter dans un listener bloquant :
       // cela ferait échouer la requête pour l'utilisateur.
+      console.error('[Capture] Erreur onBeforeRequest:', e);
+      return {};
+    }
+  },
+
+  // TEMPS 2 — les en-têtes sont là : soit c'est un téléchargement et on hache,
+  // soit on se retire immédiatement, avant le moindre octet de corps.
+  _onHeadersReceived(details) {
+    try {
+      const capture = this._byRequestId.get(details.requestId);
+      if (!capture || capture.state !== 'pending') return {};
+
+      if (!this._looksLikeDownload(details)) {
+        capture.state = 'bypass';
+        this._byRequestId.delete(details.requestId);
+        this._dropBuffer(capture);
+        if (!capture.detached) {
+          capture.detached = true;
+          // Retrait propre : le reste de la réponse file sans nous. Ce n'est
+          // pas un échec, juste une page ordinaire qui ne nous concerne pas.
+          try { capture.filter.disconnect(); } catch (e) { /* déjà terminé */ }
+        }
+        if (capture._settle) capture._settle();
+        return {};
+      }
+
+      // URL finale après d'éventuelles redirections : c'est elle qui servira à
+      // la corrélation avec le DownloadItem.
+      capture.url = details.url;
+      capture.state = 'capturing';
+
+      // Si le serveur annonce une taille au-delà de la limite, inutile de
+      // bufferiser quoi que ce soit : on ne gardera que le hash.
+      const declared = parseInt(this._header(details, 'content-length'), 10);
+      if (Number.isFinite(declared) && declared > VT_CAPTURE_MAX_BUFFER) {
+        capture.hasBytes = false;
+      }
+
+      return {};
+    } catch (e) {
       console.error('[Capture] Erreur onHeadersReceived:', e);
       return {};
     }
