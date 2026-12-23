@@ -209,3 +209,49 @@ test('en pause ou pas terminé : rien ne se passe', async () => {
   await fond.surChangement({ id: 5, state: { current: 'complete' } });
   assert.equal(requetes.length > 0, true);
 });
+
+test('Firefox ferme le script pendant une analyse : elle est retrouvée au réveil', async () => {
+  monter({ site: () => { throw new DOMException('page fermée', 'AbortError'); } });
+  const { set } = browser.storage.local;
+  browser.storage.local.set = async o => { // le stockage ne répond plus pour l'historique
+    if ('scan_history' in o) throw new Error('contexte détruit');
+    return set(o);
+  };
+  await fond.surChangement({ id: 5, state: { current: 'complete' } });
+  browser.downloads.search = async () => [{ id: 5, filename: '/a/outil.zip', url: 'https://site.test/f' }];
+  await fond.surChangement({ id: 5, state: { current: 'complete' } });
+  assert.deepEqual((await suivi.liste()).map(x => x.filename), ['outil.zip']);
+
+  // Réveil : nouvelle session, stockage de nouveau disponible
+  browser.storage.local.set = set;
+  browser.donnees.vt_active_5.session = 'morte';
+  await fond.demarrer();
+  assert.deepEqual((await scanHistory.getAll()).map(x => [x.filename, x.cause]), [['outil.zip', 'interrupted']]);
+  assert.deepEqual(await suivi.liste(), []);
+});
+
+test('une analyse longue maintient le script éveillé, puis le laisse dormir', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  let repondre;
+  monter({ site: () => new Promise(r => { repondre = r; }), recherche: () => json(200, rapport(0, 70)) });
+  const fin = telecharger();
+  while (!repondre) await new Promise(r => setImmediate(r));
+  t.mock.timers.tick(25000);
+  assert.equal(browser.compteurs.maintien, 2);
+  repondre(new Response('contenu'));
+  await fin;
+  t.mock.timers.tick(60000);
+  assert.equal(browser.compteurs.maintien, 2);
+});
+
+test('la même attente réveillée deux fois ne compte qu\'une fois', async () => {
+  monter({ recherche: () => json(200, rapport(2, 68)), donnees: {
+    vt_poll_a: { analysisId: 'analyse-12345', itemMeta: { id: 5, filename: 'outil.zip', sha256: 'c'.repeat(64) }, attempts: 0, consecutiveErrors: 0, delaySeconds: 5 }
+  } });
+  await Promise.all([fond.surAlarme({ name: 'vt_poll_a' }), fond.surAlarme({ name: 'vt_poll_a' })]);
+  assert.equal((await scanHistory.getAll()).length, 1);
+  // et la place est libérée pour la suite
+  browser.donnees.vt_poll_a = { analysisId: 'analyse-12345', itemMeta: { id: 6, filename: 'b.zip', sha256: 'c'.repeat(64) }, attempts: 0, consecutiveErrors: 0, delaySeconds: 5 };
+  await fond.surAlarme({ name: 'vt_poll_a' });
+  assert.equal((await scanHistory.getAll()).length, 2);
+});

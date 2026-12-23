@@ -25,8 +25,8 @@ test('clé vide ou mal formée : rien n\'est envoyé ni enregistré', async () =
   assert.deepEqual(await essayer('abc', interdit), [false, false, 'errorApiKeyInvalid']);
 });
 
-test('clé acceptée, espaces autour compris', async () => {
-  assert.deepEqual(await essayer(` ${CLE}\n`, statut(200)), [true, true, 'keyVerified']);
+test('clé acceptée, même collée avec des espaces ou un retour à la ligne', async () => {
+  assert.deepEqual(await essayer(` ${CLE.slice(0, 32)}\n ${CLE.slice(32)}\n`, statut(200)), [true, true, 'keyVerified']);
   assert.equal(enregistrees[0], CLE);
 });
 

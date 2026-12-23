@@ -45,7 +45,10 @@
     } else if (cle && !surveille) {
       actions.push(bouton(t('btnResumeShort'), () => VTUtils.setScanningState(true)));
     }
+    // Un rafraîchissement ne doit pas faire perdre le focus
+    const place = [...$('actions').children].indexOf(document.activeElement);
     $('actions').replaceChildren(...actions);
+    actions[place]?.focus();
   }
 
   // === Clé API ===

@@ -113,9 +113,10 @@
 
   function remplacerActions(boutons) {
     const zone = $('actions');
-    const avait = zone.contains(document.activeElement);
+    // Même place, pas premier bouton : « Annuler » ne doit pas devenir « Vider »
+    const place = [...zone.children].indexOf(document.activeElement);
     zone.replaceChildren(...boutons);
-    if (avait) boutons[0]?.focus();
+    boutons[place]?.focus();
   }
 
   // === L'historique ===

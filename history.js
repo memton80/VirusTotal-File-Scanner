@@ -20,26 +20,23 @@ const scanHistory = {
     return tache;
   },
 
+  // Échoue si l'écriture échoue : l'appelant doit savoir que rien n'est gardé
   async save(result) {
-    try {
-      const entree = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        filename: VTUtils.sanitizeFilename(VTUtils.extractFilename(result.filename)),
-        detections: VTUtils.sanitizeNumber(result.detections, 0),
-        totalEngines: VTUtils.sanitizeNumber(result.totalEngines, 0),
-        sha256: (result.sha256 && /^[a-f0-9]{64}$/i.test(result.sha256)) ? result.sha256 : null,
-        timestamp: Date.now(),
-        perEngine: result.perEngine || null,
-        skipped: result.skipped || false,
-        reason: result.reason || null,
-        cause: result.cause || null,       // pourquoi la vérification a échoué
-        keyword: result.keyword || null,   // mot reconnu par le filtre
-        seen: false
-      };
-      await this._modifier(history => [entree, ...history].slice(0, this.MAX_HISTORY));
-    } catch (err) {
-      console.error("[History] Erreur sauvegarde:", err);
-    }
+    const entree = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      filename: VTUtils.sanitizeFilename(VTUtils.extractFilename(result.filename)),
+      detections: VTUtils.sanitizeNumber(result.detections, 0),
+      totalEngines: VTUtils.sanitizeNumber(result.totalEngines, 0),
+      sha256: (result.sha256 && /^[a-f0-9]{64}$/i.test(result.sha256)) ? result.sha256 : null,
+      timestamp: Date.now(),
+      perEngine: result.perEngine || null,
+      skipped: result.skipped || false,
+      reason: result.reason || null,
+      cause: result.cause || null,       // pourquoi la vérification a échoué
+      keyword: result.keyword || null,   // mot reconnu par le filtre
+      seen: false
+    };
+    await this._modifier(history => [entree, ...history].slice(0, this.MAX_HISTORY));
   },
 
   // L'alerte de cette entrée a été consultée

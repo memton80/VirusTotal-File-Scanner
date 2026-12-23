@@ -27,6 +27,9 @@
 - **Cause `source`.** L'extension relit le fichier depuis son adresse d'origine ; si le site refuse, la cause est distincte d'une panne réseau.
 - **Empreinte non vérifiable.** Aujourd'hui, une erreur réseau pendant la recherche par empreinte est annoncée comme « inconnu ». Quand l'envoi est interdit ou impossible, c'est désormais un échec.
 
+- **Dernier fichier non envoyé.** Un état de plus, `non_envoye` : sourire et dire « Rien à signaler » pour un fichier jamais vérifié serait faux.
+- **Fermeture de l'arrière-plan.** Constaté dans Firefox 162 : le script est fermé après 30 s sans événement, même pendant une requête. Une analyse en cours le maintient désormais éveillé, et si Firefox le ferme quand même, l'analyse est retrouvée au réveil.
+
 ## Le filtre
 
 Le filtre d'origine cherche ses mots n'importe où dans le nom : `id` bloque `video.mp4`. Règles retenues :
@@ -53,12 +56,12 @@ Le filtre d'origine cherche ses mots n'importe où dans le nom : `id` bloque `vi
 
 **Interfaces — Produces:** `VTFiltre.motSensible(nom: string): string | null` (le mot ou l'extension reconnu, tel qu'à afficher ; `null` si rien).
 
-- [ ] Écrire les tests, les voir échouer.
+- [x] Écrire les tests, les voir échouer.
   - `null` : `video-tuto.mp4`, `android-studio.exe`, `guide.pdf`, `nvidia-driver.exe`, `facture.pdf.exe`, `invoice_2026.js`, `Hybride.pdf`, `comics.cbz`, `cb750-manual.pdf`, `CVE-2026-1234.pdf`, `id3-tag-editor.zip`, `LICENSE.txt`, `card-game.zip`, `end-credits.mp4`, `Steuerung.pdf`, `scribe.pdf`, `taxi.png`, `''`, `undefined`.
   - non `null` : `releve_bancaire_novembre.pdf`, `carte-identite.jpg`, `Carte d'identité.pdf`, `CarteIdentite.png`, `RIB_2026.pdf`, `RIB2026.pdf`, `facture 12.pdf`, `passport.png`, `declaration_2026.pdf`, `ID_front.jpg`, `id1.png`, `private.zip`, `mes-factures.zip`, `coffre.kdbx`, `.env`, `Kontoauszug_Mai.pdf`, `Personalausweis.jpg`, `Gehaltsabrechnung.pdf`, `nómina-enero.pdf`, `busta paga.pdf`, `dowód osobisty.jpg`, `паспорт.jpg`, `счёт.pdf`.
   - formes composée et décomposée de `santé.pdf` : même résultat.
-- [ ] Implémenter, brancher dans `background.js` à la place de `SENSITIVE_KEYWORDS` et `containsSensitiveKeywords`, charger avant `background.js`.
-- [ ] `node --test tests/` : tout passe. Commit.
+- [x] Implémenter, brancher dans `background.js` à la place de `SENSITIVE_KEYWORDS` et `containsSensitiveKeywords`, charger avant `background.js`.
+- [x] `node --test tests/` : tout passe. Commit.
 
 ### Task 2: Verdict et état du gardien
 
@@ -68,8 +71,8 @@ Le filtre d'origine cherche ses mots n'importe où dans le nom : `id` bloque `vi
 - `VTEtat.classer(entree): 'danger' | 'suspect' | 'ok' | 'non_envoye' | 'non_verifie'`
 - `VTEtat.choisir({ cle: boolean, surveille: boolean, historique: Array, actifs: Array }): { etat, entree, nouvelle: boolean, actifs: number }`, `etat` parmi `cle danger pause scan suspect echec vide ok`.
 
-- [ ] Tests : 0/0 → `non_verifie` ; 1/70 et 6/70 → `suspect` ; 7/70 → `danger` ; 0/70 → `ok` ; `skipped` sans `reason` → `non_envoye` ; `reason: 'failed'` → `non_verifie` ; ordre de priorité, un test par paire voisine ; danger non vu plus ancien qu'un fichier sain → `danger` avec cette entrée ; danger vu en tête → `danger`, `nouvelle: false` ; ancienne entrée dangereuse sans `seen`, suivie d'un fichier sain → `ok`.
-- [ ] Implémenter. Tests verts. Commit.
+- [x] Tests : 0/0 → `non_verifie` ; 1/70 et 6/70 → `suspect` ; 7/70 → `danger` ; 0/70 → `ok` ; `skipped` sans `reason` → `non_envoye` ; `reason: 'failed'` → `non_verifie` ; ordre de priorité, un test par paire voisine ; danger non vu plus ancien qu'un fichier sain → `danger` avec cette entrée ; danger vu en tête → `danger`, `nouvelle: false` ; ancienne entrée dangereuse sans `seen`, suivie d'un fichier sain → `ok`.
+- [x] Implémenter. Tests verts. Commit.
 
 ### Task 3: Historique et suivi des analyses
 
@@ -80,8 +83,8 @@ Le filtre d'origine cherche ses mots n'importe où dans le nom : `id` bloque `vi
 - `scanHistory.marquerVue(id): Promise<void>`
 - `suivi.debut(idTelechargement, filename)`, `suivi.fin(idTelechargement)`, `suivi.liste(): Promise<Array<{id, filename, startedAt}>>`, `suivi.interrompus(): Promise<Array>` qui retire et renvoie les analyses d'une session précédente sans `vt_poll_*` associé. Clés `vt_active_<id>`.
 
-- [ ] Tests : deux `save` simultanés → deux entrées ; 21 entrées → 20 ; `marquerVue` ne touche que son entrée ; une analyse de la session courante n'est pas « interrompue » ; une analyse d'une autre session l'est, sauf si un `vt_poll_*` porte le même `itemMeta.id`.
-- [ ] Implémenter. Tests verts. Commit.
+- [x] Tests : deux `save` simultanés → deux entrées ; 21 entrées → 20 ; `marquerVue` ne touche que son entrée ; une analyse de la session courante n'est pas « interrompue » ; une analyse d'une autre session l'est, sauf si un `vt_poll_*` porte le même `itemMeta.id`.
+- [x] Implémenter. Tests verts. Commit.
 
 ### Task 4: Arrière-plan
 
@@ -89,9 +92,9 @@ Le filtre d'origine cherche ses mots n'importe où dans le nom : `id` bloque `vi
 
 **Interfaces — Consumes:** tâches 1 à 3. **Produces:** entrées `{skipped: true, reason: 'failed', cause}`, `cause` parmi `source network timeout auth quota empty interrupted server` ; message `{type: 'vt_reveil'}` accepté ; `VTUtils.t(cle, valeurs?)`.
 
-- [ ] Tests, avec `fetch` et `browser` simulés : fichier connu → verdict, suivi vidé ; site qui refuse → `source` ; fichier vide → `empty` ; envoi 401 → `auth`, 429 → `quota`, 413 → `too_large`, 500 → `server` ; réseau coupé pendant l'envoi → `network` ; vérification seule et recherche en panne → `network`, jamais `lookup_only` ; envoi accepté → suivi conservé et alarme créée ; nom sensible → aucune requête réseau ; clé absente → rien dans l'historique.
-- [ ] Une seule fonction `echec(meta, cause)` notifie et enregistre. `VTEtat.classer` remplace les trois calculs de verdict des notifications.
-- [ ] Tests verts. Commit.
+- [x] Tests, avec `fetch` et `browser` simulés : fichier connu → verdict, suivi vidé ; site qui refuse → `source` ; fichier vide → `empty` ; envoi 401 → `auth`, 429 → `quota`, 413 → `too_large`, 500 → `server` ; réseau coupé pendant l'envoi → `network` ; vérification seule et recherche en panne → `network`, jamais `lookup_only` ; envoi accepté → suivi conservé et alarme créée ; nom sensible → aucune requête réseau ; clé absente → rien dans l'historique.
+- [x] Une seule fonction `echec(meta, cause)` notifie et enregistre. `VTEtat.classer` remplace les trois calculs de verdict des notifications.
+- [x] Tests verts. Commit.
 
 ### Task 5: Style, dessins, polices et icônes
 
@@ -99,22 +102,22 @@ Le filtre d'origine cherche ses mots n'importe où dans le nom : `id` bloque `vi
 
 **Interfaces — Produces:** `VTPixels.icone(nom, taille): SVGElement`, `VTPixels.gardien(humeur, echelle, libelle): SVGElement`, `VTPixels.grilleTete(humeur): string[]` ; classes CSS communes.
 
-- [ ] Test : chaque grille est rectangulaire (gardien 16 × 19, tête 16 × 16, icônes 9 × 9, engrenage 11 × 11).
-- [ ] Implémenter, générer les PNG 48 et 128 actifs et en pause. Tests verts. Commit.
+- [x] Test : chaque grille est rectangulaire (gardien 16 × 19, tête 16 × 16, icônes 9 × 9, engrenage 11 × 11).
+- [x] Implémenter, générer les PNG 48 et 128 actifs et en pause. Tests verts. Commit.
 
 ### Task 6: Langues
 
 **Files:** Modify `_locales/*/messages.json`. Create `tests/langues.test.js`.
 
-- [ ] Tests : mêmes clés et mêmes valeurs à insérer dans les 8 langues ; toute clé utilisée dans le code existe ; toute clé définie est utilisée ; aucun message vide.
-- [ ] Écrire les chaînes. Commit avec les tâches 7 et 8, dont elles dépendent.
+- [x] Tests : mêmes clés et mêmes valeurs à insérer dans les 8 langues ; toute clé utilisée dans le code existe ; toute clé définie est utilisée ; aucun message vide.
+- [x] Écrire les chaînes. Commit avec les tâches 7 et 8, dont elles dépendent.
 
 ### Task 7: Popup
 
 **Files:** Rewrite `popup.html`, `popup.css`, `popup.js`.
 
-- [ ] Scène, liste, dépliant, vidage confirmé dans la bulle, mise à jour en direct qui garde les lignes ouvertes et le focus.
-- [ ] Captures dans chaque état, clair et sombre, en fr, de et ru : aucun débordement.
+- [x] Scène, liste, dépliant, vidage confirmé dans la bulle, mise à jour en direct qui garde les lignes ouvertes et le focus.
+- [x] Captures dans chaque état, clair et sombre, en fr, de et ru : aucun débordement.
 
 ### Task 8: Options et guide
 
@@ -122,13 +125,13 @@ Le filtre d'origine cherche ses mots n'importe où dans le nom : `id` bloque `vi
 
 **Interfaces — Produces:** `VTCle.valider(valeur): Promise<{enregistree: boolean, verifiee: boolean, message: string}>`, `message` étant une clé de langue.
 
-- [ ] Options : clé, fichiers inconnus, thème, état du gardien. Guide en trois étapes, ouvert par `first_install`.
-- [ ] Captures larges et étroites, clair et sombre, en fr, de et ru.
+- [x] Options : clé, fichiers inconnus, thème, état du gardien. Guide en trois étapes, ouvert par `first_install`.
+- [x] Captures larges et étroites, clair et sombre, en fr, de et ru.
 
 ### Task 9: Vérification et livraison
 
 **Files:** Modify `README.md`, `manifest.json` (1.9.0), la spec (précisions ci-dessus).
 
-- [ ] `node --test tests/`, `web-ext lint`.
-- [ ] Extension chargée dans un vrai Firefox : guide, clé, téléchargement réel, verdict affiché. VirusTotal est simulé, faute de clé.
-- [ ] Revue du diff complet. Commit et push.
+- [x] `node --test tests/`, `web-ext lint`.
+- [x] Extension chargée dans un vrai Firefox : guide, clé, téléchargement réel, verdict affiché. VirusTotal est simulé, faute de clé.
+- [x] Revue du diff complet. Commit et push.

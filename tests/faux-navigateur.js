@@ -9,8 +9,9 @@ function fauxNavigateur(donnees = {}) {
   const pause = () => new Promise(r => setImmediate(r)); // le vrai stockage est asynchrone
   const notifications = [];
   const alarmes = [];
+  const compteurs = { maintien: 0 };
   return {
-    donnees, alarmes, envoyees: notifications,
+    donnees, alarmes, compteurs, envoyees: notifications,
     storage: {
       onChanged: evenement(),
       local: {
@@ -32,6 +33,7 @@ function fauxNavigateur(donnees = {}) {
     action: { setIcon: async () => {}, setTitle: async () => {} },
     runtime: {
       onInstalled: evenement(), onMessage: evenement(), openOptionsPage: async () => {},
+      getPlatformInfo: async () => { compteurs.maintien++; return {}; },
       getURL: x => x, getManifest: () => ({ version: 'test' })
     }
   };

@@ -1,6 +1,6 @@
 # Refonte de l'interface : le gardien
 
-Date : 23 décembre 2026. Statut : à valider.
+Date : 23 décembre 2026. Statut : validé et réalisé en version 1.9.0.
 Maquettes : <https://claude.ai/artifact/LUNvqoUv9QMziHu21PEvx8> (page « Le gardien », lien privé).
 
 ## Intention
@@ -16,7 +16,7 @@ Choisi par le mainteneur :
 - garder le pixel art ;
 - la piste C, « Le gardien », pour le popup.
 
-Proposé ici, à valider avec ce document : tout le reste, et en particulier les points marqués **[proposition]**.
+Proposé ici puis validé le même jour : tout le reste, y compris les points marqués **[proposition]**, et la correction du filtre de fichiers sensibles. Les précisions apportées pendant la réalisation sont dans le plan, `docs/superpowers/plans/2026-12-23-refonte-gardien.md`.
 
 ## Objectifs
 
@@ -27,7 +27,6 @@ Proposé ici, à valider avec ce document : tout le reste, et en particulier les
 
 ## Hors périmètre
 
-- Le filtre de fichiers sensibles, trop large (il bloque tout nom contenant « id »). Il fait l'objet d'une tâche séparée.
 - Les seuils de verdict : dangereux à partir de 10 % de détections, suspect au-dessus de 0. Inchangés.
 - Le circuit de vérification (cache, empreinte, envoi, attente du verdict), les limites de l'API et les permissions. Inchangés.
 - Un bouton « Réessayer » après un échec.
@@ -64,14 +63,15 @@ Un seul état est affiché. Le premier qui correspond, dans cet ordre, l'emporte
 | 4 | `scan` | au moins une analyse en cours | orange | Analyse de {fichier} | aucun, barre animée |
 | 5 | `suspect` | un fichier suspect pas encore consulté | jaune | Vérifie avant de l'ouvrir | Voir le détail |
 | 6 | `echec` | le dernier fichier n'a pas pu être vérifié | brun | Fichier pas vérifié | aucun |
-| 7 | `vide` | historique vide | orange | Prêt à surveiller | aucun |
-| 8 | `ok` | sinon | orange | Rien à signaler | aucun |
+| 7 | `non_envoye` | le dernier fichier n'a pas été envoyé | orange | Fichier pas envoyé | aucun |
+| 8 | `vide` | historique vide | orange | Prêt à surveiller | aucun |
+| 9 | `ok` | sinon | orange | Rien à signaler | aucun |
 
 **[proposition]** Une alerte reste affichée tant que son détail n'a pas été ouvert, par le bouton ou en dépliant la ligne. Elle ne disparaît donc pas parce qu'un autre fichier sain est arrivé ensuite. S'il y en a plusieurs, le gardien montre la plus récente, puis la suivante.
 
 Si plusieurs analyses sont en cours, le titre devient « Analyse de {n} fichiers ».
 
-Pour l'état `ok`, la phrase décrit le dernier fichier de l'historique. S'il n'a pas été envoyé, elle le dit : « {fichier} n'a pas été envoyé : nom sensible. »
+Le nom du fichier a sa propre ligne dans la bulle, sous le titre. Il est coupé s'il est trop long, et la phrase reste traduisible sans accord.
 
 ### La liste
 
@@ -141,12 +141,12 @@ Il remplace les bulles posées par-dessus la page d'options. Trois écrans plein
 
 - Le texte sur orange passe du blanc au brun foncé, pour le contraste.
 - Aucune ombre, aucun arrondi. Les coins sont crantés de 4 px (`clip-path`).
-- Police : **Jersey 10** pour l'alphabet latin, **Handjet** pour le cyrillique. Licence OFL, embarquées dans `fonts/` avec leurs licences (environ 30 Ko). Aucun texte sous 17 px. Pas de gras simulé.
+- Police : **Jersey 10** pour l'alphabet latin, **Handjet** (graisse 800) pour le cyrillique. Licence OFL, embarquées dans `fonts/` avec leurs licences (environ 30 Ko). Aucun texte sous 17 px. Pas de gras simulé.
 - Tutoiement en français, comme aujourd'hui. Phrases courtes, sans capitales forcées ni préfixe du type « [ERREUR] ».
 
 ### Accessibilité
 
-Vrais boutons et vrais champs, focus visible, `aria-expanded` sur les lignes, bulle en `aria-live="polite"`, gardien avec un texte alternatif. Texte à 4,5:1 au moins. La couleur n'est jamais seule à porter le verdict. L'animation s'arrête avec `prefers-reduced-motion`.
+Vrais boutons et vrais champs, focus visible, `aria-expanded` sur les lignes, bulle en `aria-live="polite"`, gardien décoratif, puisque la bulle dit la même chose. Texte à 4,5:1 au moins. La couleur n'est jamais seule à porter le verdict. L'animation s'arrête avec `prefers-reduced-motion`.
 
 ## Changements techniques
 

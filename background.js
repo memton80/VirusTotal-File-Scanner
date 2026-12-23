@@ -26,6 +26,18 @@ async function requete(url, options, delaiMs) {
   }
 }
 
+// Firefox ferme ce script après 30 s sans événement, même si une requête ou
+// l'attente du quota est en cours. Un appel à une API d'extension repousse
+// cette fermeture.
+async function maintenirEveille(tache) {
+  const minuteur = setInterval(() => browser.runtime.getPlatformInfo().catch(() => {}), 10000);
+  try {
+    return await tache();
+  } finally {
+    clearInterval(minuteur);
+  }
+}
+
 const causeException = e => (e?.name === 'AbortError' ? 'timeout' : 'network');
 
 function causeStatut(statut) {
@@ -144,13 +156,14 @@ async function surTelechargement(item) {
   await suivi.debut(meta.id, meta.filename);
   let enAttente = false;
   try {
-    enAttente = await verifier(meta, item.url, apiKey);
+    enAttente = await maintenirEveille(() => verifier(meta, item.url, apiKey));
   } catch (e) {
     console.error("Erreur inattendue:", e);
     await echec(meta, 'server');
-  } finally {
-    if (!enAttente) await suivi.fin(meta.id);
   }
+  // Pas de `finally` : si l'issue n'a pas pu être enregistrée (Firefox ferme le
+  // script), le suivi reste, et demarrer() retrouvera l'analyse au réveil.
+  if (!enAttente) await suivi.fin(meta.id);
 }
 
 // Renvoie true si le fichier est envoyé et attend son verdict.
@@ -246,10 +259,21 @@ async function startPolling(analysisId, meta) {
   browser.alarms.create(key, { delayInMinutes: POLL_INITIAL_DELAY_SECONDS / 60 });
 }
 
-async function surAlarme(alarm) {
-  if (!alarm.name.startsWith(POLL_KEY_PREFIX)) return;
+// demarrer() relance toutes les attentes au réveil, y compris celle dont
+// l'alarme vient de réveiller le script : sans ce garde, elle compterait double.
+const pollsEnCours = new Set();
 
-  const key = alarm.name;
+async function surAlarme(alarm) {
+  if (!alarm.name.startsWith(POLL_KEY_PREFIX) || pollsEnCours.has(alarm.name)) return;
+  pollsEnCours.add(alarm.name);
+  try {
+    await interroger(alarm.name);
+  } finally {
+    pollsEnCours.delete(alarm.name);
+  }
+}
+
+async function interroger(key) {
   const state = (await browser.storage.local.get(key))[key];
   if (!state) return;
 
@@ -349,7 +373,8 @@ async function demarrer() {
 }
 
 browser.downloads.onChanged.addListener(surChangement);
-browser.alarms.onAlarm.addListener(surAlarme);
+browser.alarms.onAlarm.addListener(alarme => maintenirEveille(() => surAlarme(alarme))
+  .catch(e => console.error('[Polling] Erreur:', e)));
 
 // Le popup envoie « vt_reveil » à l'ouverture : si ce script était fermé, il
 // redémarre, et demarrer() range les analyses coupées.

@@ -20,19 +20,19 @@ C'est là qu'intervient cette extension Firefox : elle s'en souvient pour vous. 
 
 ## Ce qu'elle fait pour vous
 
-**Elle surveille, vous décidez.** Chaque téléchargement terminé est analysé en arrière-plan. Fichier sain, suspect ou malveillant : une notification vous donne le verdict, et l'historique complet reste accessible d'un clic sur l'icône de la barre d'outils.
+**Elle surveille, vous décidez.** Chaque téléchargement terminé est analysé en arrière-plan. Une notification vous donne le verdict, et les 20 derniers fichiers restent accessibles d'un clic sur l'icône de la barre d'outils. Si une vérification échoue, l'extension le dit et explique pourquoi : un fichier non vérifié n'est jamais présenté comme sûr.
 
-**Elle vous montre le détail.** Pour chaque fichier analysé, vous pouvez déplier le rapport moteur par moteur : qui a détecté quoi, et sous quel nom. Un lien ouvre le rapport complet sur le site de VirusTotal (avis de la communauté, analyse comportementale). Pas de verdict opaque.
+**Elle vous montre le détail.** Dépliez un fichier pour voir un carré par antivirus, allumé s'il le signale, puis la liste de ceux qui ont trouvé quelque chose et le nom qu'ils lui donnent. Un lien ouvre le rapport complet sur le site de VirusTotal (avis de la communauté, analyse comportementale). Pas de verdict opaque.
 
-**Elle protège vos documents personnels.** Un fichier envoyé sur VirusTotal devient consultable publiquement. Pour éviter les accidents, l'extension repère les noms de fichiers sensibles (relevés bancaires, documents d'identité, dossiers médicaux...) et refuse de les envoyer. Et pour une tranquillité totale, un mode « vérification seule » interroge VirusTotal uniquement par empreinte SHA-256 : rien n'est jamais envoyé, les fichiers inconnus sont simplement signalés.
+**Elle protège vos documents personnels.** Un fichier envoyé sur VirusTotal devient consultable publiquement. Pour éviter les accidents, l'extension repère les noms de fichiers sensibles (relevés bancaires, documents d'identité, dossiers médicaux, coffres de mots de passe...) dans les huit langues de l'interface, et refuse de les envoyer. Les programmes, eux, sont toujours analysés : `facture.pdf.exe` n'est pas une facture. Et pour une tranquillité totale, l'option « Ne jamais les envoyer » interroge VirusTotal uniquement par empreinte SHA-256 : aucun fichier n'est envoyé, les inconnus sont simplement signalés.
 
 **Elle sait se faire oublier.** Un bouton pause suspend la surveillance quand vous en avez besoin, et l'extension respecte d'elle-même les limites de l'API gratuite de VirusTotal. Pas de configuration, pas d'entretien.
 
 **Elle parle votre langue.** Interface disponible en français, anglais, allemand, espagnol, italien, polonais, portugais et russe.
 
-## Une interface pixel art
+## Le gardien
 
-Depuis la version 1.8.5, l'extension arbore une interface rétro assumée : orange et blanc en mode clair, orange et noir en mode sombre. Coins carrés, cadres crantés façon 8-bit, ombres franches et notifications qui clignotent comme sur une borne d'arcade. La sécurité, c'est sérieux ; l'interface n'est pas obligée de l'être.
+Depuis la version 1.9, un petit bouclier en pixel art monte la garde. Il sourit quand tout va bien, fronce les sourcils devant un fichier dangereux, observe pendant une analyse et dort quand vous mettez la surveillance en pause. En une phrase, il dit ce qui se passe et quoi faire. Orange et blanc en mode clair, orange et noir en mode sombre. La sécurité, c'est sérieux ; l'interface n'est pas obligée de l'être.
 
 ## Démarrer en trois minutes
 
@@ -56,6 +56,16 @@ L'extension s'appuie sur l'API publique et gratuite de VirusTotal : 4 requêtes 
 
 Ce projet est indépendant : il n'est affilié ni à VirusTotal, ni à Google.
 
+## Développement
+
+Aucune dépendance, aucune étape de construction. Pour essayer une modification, ouvrez `about:debugging` dans Firefox et chargez `manifest.json` comme module temporaire. Les tests se lancent avec Node 22 ou plus récent :
+
+```bash
+node --test tests/*.test.js
+```
+
+Les polices [Jersey 10](https://github.com/scfried/soft-type-jersey) et [Handjet](https://github.com/rosettatype/Handjet) sont distribuées sous licence SIL OFL 1.1.
+
 ## Envie de participer ?
 
 Un bug, une idée, une traduction à améliorer ? Les [issues](https://github.com/memton80/VirusTotal-File-Scanner/issues) et les pull requests sont les bienvenues. Le projet évolue régulièrement, et une version 2 est dans les cartons.
@@ -64,10 +74,10 @@ Un bug, une idée, une traduction à améliorer ? Les [issues](https://github.co
 
 ## English
 
-**VirusTotal File Scanner** is a Firefox extension that automatically checks every file you download against more than 70 antivirus engines through the public [VirusTotal](https://www.virustotal.com/) API. As soon as a download finishes, the file is analyzed in the background and the verdict arrives as a notification, with a full per-engine report available from the toolbar popup.
+**VirusTotal File Scanner** is a Firefox extension that automatically checks every file you download against more than 70 antivirus engines through the public [VirusTotal](https://www.virustotal.com/) API. As soon as a download finishes, the file is analyzed in the background and the verdict arrives as a notification, with the engines that flagged it listed in the toolbar popup. When a check fails, the extension says so and explains why.
 
-It keeps your privacy in mind: your API key is encrypted and stored locally, the extension only ever talks to VirusTotal, and a built-in filter refuses to upload files whose names look sensitive (bank statements, ID documents, medical records...) since anything uploaded to VirusTotal becomes publicly searchable. A strict hash-check only mode goes further and never uploads anything at all: files are checked by their SHA-256 hash, and unknown ones are simply flagged.
+It keeps your privacy in mind: your API key is encrypted and stored locally, the extension only ever talks to VirusTotal, and a built-in filter refuses to upload files whose names look sensitive in any of the eight supported languages (bank statements, ID documents, medical records, password vaults...), since anything uploaded to VirusTotal becomes publicly searchable. The "Never send them" option goes further and uploads no file at all: files are checked by their SHA-256 hash, and unknown ones are simply flagged.
 
-Setup takes three minutes: install it from [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/virustotal-file-scanner/), grab a free API key from VirusTotal, and paste it into the options page, where a step-by-step guide walks you through it. The interface is available in eight languages, with a retro pixel art look in both light (orange and white) and dark (orange and black) modes.
+Setup takes three minutes: install it from [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/virustotal-file-scanner/), grab a free API key from VirusTotal, and paste it into the options page, where a step-by-step guide walks you through it. The interface is available in eight languages, where a little pixel art guard tells you at a glance what is going on, in both light (orange and white) and dark (orange and black) modes.
 
 The project is open source under the Mozilla Public License 2.0 and is affiliated with neither VirusTotal nor Google. Issues and pull requests are welcome.

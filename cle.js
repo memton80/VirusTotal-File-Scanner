@@ -5,7 +5,7 @@ const VTCle = {
   // `message` est une clé de langue. Une clé n'est refusée que si VirusTotal
   // la refuse : s'il est injoignable, on l'enregistre en le disant.
   async valider(valeur) {
-    const cle = String(valeur || '').trim();
+    const cle = String(valeur || '').replace(/\s+/g, '');
     const refus = message => ({ enregistree: false, verifiee: false, message });
     if (!cle) return refus('errorApiKeyEmpty');
     if (!VTUtils.isValidApiKey(cle)) return refus('errorApiKeyInvalid');
