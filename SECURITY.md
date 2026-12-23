@@ -1,75 +1,101 @@
-# 🛡️ Politique de sécurité / Security Policy
+# Politique de sécurité
 
-**🇫🇷 Français**
+*[English version below](#security-policy)*
 
-La sécurité de **VirusTotal File Scanner** est une priorité. Nous prenons la protection des données de nos utilisateurs très au sérieux.
+VirusTotal File Scanner s'occupe de vos téléchargements et de votre clé API. Si vous trouvez une faille, dites-le-nous en privé : elle pourra être corrigée avant d'être exploitée.
 
-**🇬🇧 English**
+## Signaler une faille
 
-The security of **VirusTotal File Scanner** is a priority. We take the protection of our users' data very seriously.
+**N'ouvrez pas d'issue publique pour une faille de sécurité.** Elle serait visible par tous avant le correctif.
 
----
+1. Ouvrez l'onglet [Security](https://github.com/memton80/VirusTotal-File-Scanner/security) du dépôt.
+2. Cliquez sur « Report a vulnerability ».
+3. Décrivez le problème. Seuls le mainteneur et vous y aurez accès.
 
-## Signaler une vulnérabilité / Reporting a Vulnerability
+Pour aller plus vite, indiquez :
 
-**🇫🇷** Nous apprécions l'aide de la communauté pour identifier et corriger les failles de sécurité. Si vous pensez avoir découvert un problème de sécurité, veuillez nous en informer de manière responsable.
+- la version de l'extension et celle de Firefox ;
+- les étapes pour reproduire le problème ;
+- ce qu'une personne malveillante pourrait en faire.
 
-**🇬🇧** We appreciate the help of the community in identifying and correcting security flaws. If you believe you have discovered a security issue, please inform us responsibly.
+**Ne joignez jamais votre clé API ni un document personnel**, même dans un signalement privé.
 
-### 🚫 NE PAS signaler via les "Issues" publiques / DO NOT report via public "Issues"
+## Ce que vous pouvez attendre
 
-**🇫🇷** N'ouvrez **PAS** d'issue publique sur GitHub pour signaler une faille de sécurité. Les "Issues" sont visibles par tous et pourraient permettre à des acteurs malveillants d'exploiter la faille avant qu'un correctif ne soit appliqué.
+- Vous êtes tenu au courant de l'avancement de la correction.
+- Votre découverte vous est créditée publiquement une fois la faille corrigée, sauf si vous préférez rester anonyme.
 
-**🇬🇧** Do **NOT** open a public GitHub issue to report a security vulnerability. Public issues can be seen by everyone and could allow malicious actors to exploit the vulnerability before a patch is applied.
+En échange, merci de ne rien publier avant la sortie du correctif.
 
-### ✅ Comment signaler / How to Report
+## Versions suivies
 
-**🇫🇷** Veuillez signaler les vulnérabilités potentielles de l'une des manières suivantes :
+Les correctifs sont publiés dans la dernière version disponible sur le [catalogue de Firefox](https://addons.mozilla.org/fr/firefox/addon/virustotal-file-scanner/). Vérifiez que le problème existe toujours dans celle-ci avant de le signaler.
 
-**🇬🇧** Please report potential vulnerabilities in one of the following ways:
+## Ce que l'extension protège, et ses limites
 
----
+- **Votre clé API** est chiffrée sur votre ordinateur et n'est transmise qu'à VirusTotal. Une personne qui contrôle entièrement votre session ou votre profil Firefox peut malgré tout la retrouver.
+- **Vos fichiers** ne sont envoyés que s'ils sont inconnus de VirusTotal, et un réglage permet de l'interdire. Un fichier envoyé devient public.
+- **Vos documents personnels** sont reconnus à leur nom. Ce filtre réduit les risques, il ne les supprime pas.
+- **Vos données** ne servent à aucune statistique ni à aucun suivi. L'extension contacte VirusTotal, et le site d'où vient le fichier pour le relire.
 
-**Option 1 (Recommandée / Recommended): Signalements de sécurité privés GitHub / Private Vulnerability Reporting**
+## Faille ou simple problème ?
 
-**🇫🇷**
-* Allez dans l'onglet **"Security"** (Sécurité) du dépôt.
-* Cliquez sur **"Report a vulnerability"** (Signaler une vulnérabilité).
-* Remplissez le formulaire avec le plus de détails possible.
+| À signaler en privé | À signaler dans les [issues](https://github.com/memton80/VirusTotal-File-Scanner/issues) |
+|---|---|
+| La clé API peut être lue ou transmise ailleurs | Un nom de fichier mal reconnu par le filtre |
+| Un fichier est envoyé malgré « Ne jamais les envoyer » | Un fichier sain signalé par un antivirus |
+| Un site ou un nom de fichier peut faire exécuter du code | Un affichage incorrect, une traduction à corriger |
+| Un fichier dangereux est affiché comme sûr | Une analyse qui échoue ou qui tarde |
 
-**🇬🇧**
-* Go to the **"Security"** tab of the repository.
-* Click on **"Report a vulnerability"**.
-* Fill out the form with as much detail as possible.
-
----
-
-### Ce qu'il faut inclure / What to Include
-
-**🇫🇷** Pour nous aider à trier et à corriger la faille le plus rapidement possible, veuillez inclure les informations suivantes :
-
-**🇬🇧** To help us triage and fix the vulnerability as quickly as possible, please include the following information:
-
-* **Type de vulnérabilité** / **Type of vulnerability** (ex: XSS, Data Leak, etc.).
-* **Description détaillée** / **Detailed description** of the vulnerability.
-* **Version** de l'extension concernée / **Version** of the extension affected.
-* **Étapes pour reproduire** (PoC) / **Steps to reproduce** (PoC).
-* **Impact potentiel** / **Potential impact**.
-
-### Notre engagement / Our Commitment
-
-**🇫🇷** Nous nous engageons à :
-* Accuser réception de votre rapport (si signalé par email).
-* Vous tenir informé de l'avancement de la correction.
-* Vous créditer publiquement pour votre découverte (sauf si vous souhaitez rester anonyme) une fois la faille corrigée.
-
-**🇬🇧** We commit to:
-* Acknowledge receipt of your report (if reported via email).
-* Keep you informed of the progress of the fix.
-* Credit you publicly for your discovery (unless you wish to remain anonymous) once the vulnerability is fixed.
+Une faille dans VirusTotal ou dans Firefox se signale directement à leurs équipes.
 
 ---
 
-**🇫🇷** Nous vous demandons de ne pas divulguer publiquement la vulnérabilité tant qu'un correctif n'a pas été publié.
+# Security policy
 
-**🇬🇧** We ask that you do not publicly disclose the vulnerability until a patch has been released.
+VirusTotal File Scanner handles your downloads and your API key. If you find a vulnerability, tell us privately so it can be fixed before it is exploited.
+
+## Reporting a vulnerability
+
+**Do not open a public issue for a security vulnerability.** Everyone would see it before the fix.
+
+1. Open the repository's [Security](https://github.com/memton80/VirusTotal-File-Scanner/security) tab.
+2. Click "Report a vulnerability".
+3. Describe the problem. Only you and the maintainer can see it.
+
+To speed things up, include:
+
+- the extension version and the Firefox version;
+- the steps to reproduce the problem;
+- what a malicious person could do with it.
+
+**Never attach your API key or a personal document**, even in a private report.
+
+## What to expect
+
+- You are kept informed while the fix is being prepared.
+- You are publicly credited once the vulnerability is fixed, unless you prefer to stay anonymous.
+
+In return, please publish nothing until the fix is released.
+
+## Supported versions
+
+Fixes are released in the latest version available on [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/virustotal-file-scanner/). Please check that the problem still exists there before reporting it.
+
+## What the extension protects, and its limits
+
+- **Your API key** is encrypted on your computer and only sent to VirusTotal. Someone with full control of your session or Firefox profile can still recover it.
+- **Your files** are only sent if VirusTotal doesn't know them, and a setting can forbid it. A file that is sent becomes public.
+- **Your personal documents** are recognised by their name. This filter reduces the risk, it doesn't remove it.
+- **Your data** is never used for statistics or tracking. The extension contacts VirusTotal, and the site a file came from in order to read it again.
+
+## Vulnerability or ordinary problem?
+
+| Report privately | Report in the [issues](https://github.com/memton80/VirusTotal-File-Scanner/issues) |
+|---|---|
+| The API key can be read or sent elsewhere | A file name the filter gets wrong |
+| A file is sent despite "Never send them" | A clean file flagged by an antivirus |
+| A site or a file name can make code run | A display problem or a translation to fix |
+| A dangerous file is shown as safe | A check that fails or takes too long |
+
+A vulnerability in VirusTotal or Firefox should be reported directly to their teams.
