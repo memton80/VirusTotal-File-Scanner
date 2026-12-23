@@ -12,22 +12,6 @@ const VT_MAX_HASH_SIZE = 512 * 1024 * 1024;
 
 console.log(`VirusTotal Scanner loaded (v${browser.runtime.getManifest().version})`);
 
-// === FICHERS SENSIBLES - MOTS-CLÉS À FILTRER ===
-const SENSITIVE_KEYWORDS = [
-  'id', 'identity', 'identifiant', 'passport', 'passeport', 'ssn', 'social security',
-  'carte identite', 'cni', 'permis', 'license', 'insurance', 'assurance', 'rib', 'iban',
-  'bank', 'bancaire', 'compte', 'account', 'credit', 'card', 'cb', 'credit card',
-  'health', 'sante', 'medical', 'medical', 'ordonnance', 'prescription',
-  'facture', 'invoice', 'tax', 'impot', 'declar', 'dgi', 'fiscal',
-  'private', 'prive', 'confidential', 'confidentiel', 'secret', 'personal', 'personnel'
-];
-
-// === VÉRIFICATION FICHIER SENSIBLE ===
-function containsSensitiveKeywords(filename) {
-  const lowerName = filename.toLowerCase();
-  return SENSITIVE_KEYWORDS.some(keyword => lowerName.includes(keyword.toLowerCase()));
-}
-
 // === LOOKUP SHA-256 sur VirusTotal ===
 async function lookupFileBySHA256(sha256, apiKey) {
   console.log(`Lookup du fichier par SHA-256: ${sha256}`);
@@ -162,8 +146,9 @@ browser.downloads.onChanged.addListener(async (delta) => {
     }
 
     // === VÉRIFICATION FICHIER SENSIBLE ===
-    if (containsSensitiveKeywords(cleanFilename)) {
-      console.log("[FILTRE] Fichier sensible détecté, scan annulé:", cleanFilename);
+    const motSensible = VTFiltre.motSensible(cleanFilename);
+    if (motSensible) {
+      console.log(`[FILTRE] Fichier sensible (« ${motSensible} »), scan annulé:`, cleanFilename);
       VTUtils.notify(
         `vt-sensitive-${item.id}`,
         VTUtils.t('notifSensitiveFile'),

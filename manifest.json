@@ -27,6 +27,7 @@
       "cache.js",
       "rateLimiter.js",
       "history.js",
+      "filtre.js",
       "background.js"
     ]
   },
