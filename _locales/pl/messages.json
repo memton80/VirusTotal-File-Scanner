@@ -1,185 +1,424 @@
 {
   "extensionName": {
     "message": "Skaner plików VirusTotal",
-    "description": "Nazwa rozszerzenia"
-    ,
-  
-  "onboardingDarkModeTitle": { "message": "Wybierz motyw" },
-  "onboardingDarkModeText": { "message": "Włącz tryb ciemny dla lepszego komfortu nocnego, lub zachowaj jasny motyw." },
-  "onboardingApiKeyTitle": { "message": "Skonfiguruj klucz API" },
-  "onboardingApiKeyText": { "message": "Aby skanować pliki, potrzebujesz darmowego klucza API VirusTotal. Wprowadź go tutaj!" },
-  "onboardingHowToTitle": { "message": "Jak uzyskać klucz?" },
-  "onboardingHowToText": { "message": "Nie masz jeszcze klucza? Postępuj zgodnie z tymi krokami, aby uzyskać go bezpłatnie na VirusTotal." },
-  "onboardingNext": { "message": "Dalej →" },
-  "onboardingBack": { "message": "← Wstecz" },
-  "onboardingFinish": { "message": "Zakończ ✓" },
-  "onboardingSkip": { "message": "Pomiń przewodnik ✕" },
-  "onboardingWarningTitle": { "message": "⚠ Ważne ostrzeżenie" },
-  "onboardingWarningPublicTitle": { "message": "Pliki stają się publiczne" },
-  "onboardingWarningPublic": { "message": "Każdy plik przesłany do VirusTotal staje się publiczny i dostępny dla wszystkich. Nigdy nie skanuj poufnych, osobistych ani wrażliwych dokumentów zawodowych." },
-  "onboardingWarningFilterTitle": { "message": "Filtr nie jest w 100% niezawodny" },
-  "onboardingWarningFilter": { "message": "Automatyczne wykrywanie wrażliwych plików może pominąć niektóre pliki. Zachowaj czujność i zawsze sprawdzaj zawartość przed pobraniem ważnych plików." },
-  "onboardingWarningPauseTitle": { "message": "Skanowanie można tymczasowo wstrzymać" },
-  "onboardingWarningPause": { "message": "Możesz wstrzymać skanowanie w dowolnym momencie z poziomu popup. Pliki pobrane podczas pauzy nie zostaną przeskanowane." },
-  "onboardingWarningUnderstood": { "message": "Rozumiem ✓" }
-},
+    "description": "Nazwa rozszerzenia",
+    "onboardingDarkModeTitle": {
+      "message": "Wybierz motyw"
+    },
+    "onboardingDarkModeText": {
+      "message": "Włącz tryb ciemny dla lepszego komfortu nocnego, lub zachowaj jasny motyw."
+    },
+    "onboardingApiKeyTitle": {
+      "message": "Skonfiguruj klucz API"
+    },
+    "onboardingApiKeyText": {
+      "message": "Aby skanować pliki, potrzebujesz darmowego klucza API VirusTotal. Wprowadź go tutaj!"
+    },
+    "onboardingHowToTitle": {
+      "message": "Jak uzyskać klucz?"
+    },
+    "onboardingHowToText": {
+      "message": "Nie masz jeszcze klucza? Postępuj zgodnie z tymi krokami, aby uzyskać go bezpłatnie na VirusTotal."
+    },
+    "onboardingNext": {
+      "message": "Dalej →"
+    },
+    "onboardingBack": {
+      "message": "← Wstecz"
+    },
+    "onboardingFinish": {
+      "message": "Zakończ ✓"
+    },
+    "onboardingSkip": {
+      "message": "Pomiń przewodnik ✕"
+    },
+    "onboardingWarningTitle": {
+      "message": "⚠ Ważne ostrzeżenie"
+    },
+    "onboardingWarningPublicTitle": {
+      "message": "Pliki stają się publiczne"
+    },
+    "onboardingWarningPublic": {
+      "message": "Każdy plik przesłany do VirusTotal staje się publiczny i dostępny dla wszystkich. Nigdy nie skanuj poufnych, osobistych ani wrażliwych dokumentów zawodowych."
+    },
+    "onboardingWarningFilterTitle": {
+      "message": "Filtr nie jest w 100% niezawodny"
+    },
+    "onboardingWarningFilter": {
+      "message": "Automatyczne wykrywanie wrażliwych plików może pominąć niektóre pliki. Zachowaj czujność i zawsze sprawdzaj zawartość przed pobraniem ważnych plików."
+    },
+    "onboardingWarningPauseTitle": {
+      "message": "Skanowanie można tymczasowo wstrzymać"
+    },
+    "onboardingWarningPause": {
+      "message": "Możesz wstrzymać skanowanie w dowolnym momencie z poziomu popup. Pliki pobrane podczas pauzy nie zostaną przeskanowane."
+    },
+    "onboardingWarningUnderstood": {
+      "message": "Rozumiem ✓"
+    }
+  },
   "extensionDescription": {
     "message": "Automatyczne skanowanie pobranych plików przez VirusTotal. Bezpieczne, z trybem ciemnym i ścisłą walidacją.",
     "description": "Opis rozszerzenia"
   },
-
-  "popupTitle": { "message": "Skaner VirusTotal" },
-  "btnPause": { "message": "Wstrzymaj" },
-  "btnResume": { "message": "Wznów monitorowanie" },
-  "btnClearHistory": { "message": "Wyczyść historię" },
-  "btnOptions": { "message": "Opcje" },
-  "statusPaused": { "message": "Monitorowanie pobrań wstrzymane" },
-  "sectionHistory": { "message": "Historia skanowań" },
-  "loading": { "message": "Ładowanie..." },
-  "emptyStateTitle": { "message": "Brak zapisanych skanowań" },
-  "emptyStateSubtext": { "message": "Pobrane pliki będą automatycznie skanowane" },
-  "detailsEngines": { "message": "Szczegóły według silnika antywirusowego" },
-  "tableEngine": { "message": "Silnik" },
-  "tableResult": { "message": "Wynik" },
-  "tableStatus": { "message": "Status" },
-  "detections": { "message": "wykryć" },
-  "confirmClearHistory": {
-    "message": "[OSTRZEŻENIE] Wyczyścić historię skanowań?\n\nTej operacji nie można cofnąć."
+  "popupTitle": {
+    "message": "Skaner VirusTotal"
   },
-  "errorClearHistory": { "message": "[BŁĄD] Błąd podczas usuwania historii." },
-  "errorLoadHistory": { "message": "[BŁĄD] Błąd podczas ładowania historii." },
-
-  "optionsTitle": { "message": "Skaner VirusTotal — Opcje" },
-  "optionsPageTitle": { "message": "Konfiguracja rozszerzenia" },
-  "sectionAppearance": { "message": "Wygląd" },
-  "darkMode": { "message": "Tryb ciemny" },
-  "sectionApiKey": { "message": "Klucz API VirusTotal" },
-  "labelApiKey": { "message": "Klucz API (x-apikey)" },
-  "placeholderApiKey": { "message": "Wklej tutaj swój klucz API VirusTotal (64 znaki szesnastkowe)" },
-  "hintApiKey": { "message": "Twój klucz jest szyfrowany (AES-256-GCM) i przechowywany lokalnie w przeglądarce." },
-  "btnSaveKey": { "message": "Zapisz klucz" },
-  "btnDeleteKey": { "message": "Usuń klucz" },
-  "btnValidating": { "message": "Sprawdzanie..." },
-  "infoHowToGetKey": { "message": "Jak uzyskać klucz API?" },
-  "infoHowToGetKeyStep1": { "message": "Utwórz bezpłatne konto na" },
-  "infoHowToGetKeyStep2": { "message": "Przejdź do swojego profilu → API Key" },
-  "infoHowToGetKeyStep3": { "message": "Skopiuj swój klucz API (64 znaki)" },
-  "infoHowToGetKeyStep4": { "message": "Wklej go w powyższe pole" },
-  "infoApiLimits": { "message": "Limity darmowego API" },
-  "infoApiLimitsFree": { "message": "Bezpłatne konto" },
-  "infoApiLimitsRate": { "message": "4 zapytania na minutę, 500 dziennie" },
-  "infoApiLimitsSize": { "message": "Maksymalny rozmiar" },
-  "infoApiLimitsSizeValue": { "message": "32 MB na plik" },
-  "infoApiLimitsText": { "message": "To rozszerzenie automatycznie przestrzega tych limitów. Przy intensywnym użyciu sprawdź" },
-  "infoApiLimitsPaid": { "message": "płatne plany" },
-  "infoSecurity": { "message": "Bezpieczeństwo i prywatność" },
-  "infoSecurityTitle": { "message": "Ochrona danych:" },
-  "infoSecurityPoint1": { "message": "Twój klucz API jest szyfrowany lokalnie (AES-256-GCM) i nigdy nie opuszcza przeglądarki." },
-  "infoSecurityPoint2": { "message": "Cała komunikacja odbywa się przez HTTPS (TLS 1.3)." },
-  "infoSecurityPoint3": { "message": "Żadne dane nie są wysyłane do stron trzecich (z wyjątkiem VirusTotal)." },
-  "infoSecurityPoint4": { "message": "Kod źródłowy jest publiczny na" },
-  "infoSecurityPoint5": { "message": "Ścisła walidacja wszystkich danych użytkownika." },
-  "infoSecurityWarning": { "message": "[OSTRZEŻENIE] Ważne" },
-  "infoSecurityWarningText": { "message": "Przesłane pliki stają się publiczne na VirusTotal. Nie skanuj poufnych plików!" },
-  "errorApiKeyEmpty": { "message": "Klucz API nie może być pusty." },
-  "errorApiKeyInvalid": { "message": "Nieprawidłowy format klucza. Klucz VirusTotal musi mieć dokładnie 64 znaki szesnastkowe (0–9, a–f)." },
-  "errorApiKeyUnauthorized": { "message": "Nieprawidłowy lub wygasły klucz API. Sprawdź go na virustotal.com/gui/my-apikey." },
-  "errorApiKeyForbidden": { "message": "Odmowa dostępu. Twój klucz API może być ograniczony lub zablokowany." },
-  "errorApiKeyTimeout": { "message": "Przekroczono limit czasu: nie można zweryfikować klucza (wolna sieć). Spróbuj ponownie." },
-  "errorApiKeyNetwork": { "message": "Nie można zweryfikować klucza (błąd sieci). Został mimo to zapisany." },
-  "successApiKeySaved": { "message": "[SUKCES] Klucz API zapisany i pomyślnie zweryfikowany!" },
-  "confirmDeleteKey": {
-    "message": "[OSTRZEŻENIE] UWAGA: usunąć zapisany klucz API?\n\nAby skanować pliki, będziesz musiał wprowadzić go ponownie.\n\nTej operacji nie można cofnąć."
+  "btnPause": {
+    "message": "Wstrzymaj"
   },
-  "successApiKeyDeleted": { "message": "[USUNIĘTO] Klucz pomyślnie usunięty." },
-  "placeholderApiKeyCurrent": { "message": "Bieżący klucz" },
-  "placeholderApiKeySaved": { "message": "Zapisany klucz" },
-
-  "notifNoApiKey": { "message": "Brak klucza API" },
-  "notifNoApiKeyMsg": { "message": "Skonfiguruj klucz VirusTotal w opcjach ." },
-  "notifScanStartTitle": { "message": "Skanowanie rozpoczęte" },
-  "notifScanStartMsg": { "message": "Wysyłanie do VirusTotal..." },
-  "notifFileTooLarge": { "message": "Plik zbyt duży" },
-  "notifFileTooLargeMsg": { "message": "MB > 32 MB (limit darmowego API)" },
-  "notifFileEmpty": { "message": "Pusty plik" },
-  "notifFileEmptyMsg": { "message": "Pobrany plik jest pusty (0 bajtów)." },
-  "notifManualScan": { "message": "Wymagane ręczne skanowanie" },
-  "notifTimeout": { "message": "Przekroczono limit czasu" },
-  "notifTimeoutMsg": { "message": "Wysyłanie pliku trwało zbyt długo." },
-  "notifFetchError": { "message": "Błąd pobierania" },
-  "notifUploadError": { "message": "Błąd przesyłania" },
-  "notifVTError": { "message": "Błąd VirusTotal" },
-  "notifVTErrorMsg": { "message": "Nieoczekiwana odpowiedź serwera." },
-  "notifScanComplete": { "message": "Skanowanie zakończone" },
-  "notifScanCompleteMsg": { "message": "Wyniki dostępne w wyskakującym oknie." },
-  "notifScanPending": { "message": "Skanowanie w toku" },
-  "notifScanPendingMsg": { "message": "Analiza trwa dłużej niż oczekiwano. Sprawdź okno popup." },
-  "notifReportError": { "message": "Błąd raportu" },
-  "notifFileSafe": { "message": "Plik bezpieczny" },
-  "notifFileSuspicious": { "message": "Podejrzany plik" },
-  "notifFileDangerous": { "message": "Niebezpieczny plik!" },
-  "notifError": { "message": "Błąd" },
-  "notifScanSlow": { "message": "Trwa skanowanie" },
-  "notifScanSlowMsg": { "message": "Analiza trwa dłużej niż oczekiwano. Sprawdź okno popup." },
-  "notifRateLimitError": { "message": "Osiągnięto limit API" },
-  "notifRateLimitMsg": { "message": "Przekroczono limit API. Spróbuj ponownie za kilka minut." },
-  "notifInvalidId": { "message": "Nieprawidłowe ID analizy" },
-  "notifInvalidSha": { "message": "Nieprawidłowy SHA256" },
-  "notifInvalidResponse": { "message": "Nieprawidłowa odpowiedź" },
-  "notifInvalidResponseMsg": { "message": "Nieprawidłowy format odpowiedzi VirusTotal" },
-  "notifReportNotFound": { "message": "Raport nie znaleziony" },
-  "notifReportNotFoundMsg": { "message": "Raport niedostępny na VirusTotal" },
-  "notifNetworkError": { "message": "Błąd sieci" },
-  "notifNetworkErrorMsg": { "message": "Problem z połączeniem sieciowym" },
-  "notifUploadTimeout": { "message": "Przekroczono limit czasu wysyłania" },
-  "notifUploadTimeoutMsg": { "message": "Wysyłanie trwało zbyt długo (> 2 min)" },
-  "notifTooManyRetries": { "message": "Za dużo prób" },
-  "notifTooManyRetriesMsg": { "message": "Nie można pobrać raportu po kilku próbach" },
-  "notifFileTooLargeApi": { "message": "Plik za duży" },
-  "notifFileTooLargeApiMsg": { "message": "Przekracza limit API (32 MB)" },
-  "notifPollingFailed": { "message": "Polling nie powiódł się" },
-  "notifPollingFailedMsg": { "message": "Nie można pobrać wyników" },
-  "notifConsecutiveErrors": { "message": "Wiele błędów" },
-  "notifConsecutiveErrorsMsg": { "message": "Za dużo kolejnych błędów" },
-  "notifRateLimiterError": { "message": "Błąd ogranicznika prędkości" },
-  "notifParseError": { "message": "Błąd parsowania" },
-  "notifParseErrorMsg": { "message": "Nieprawidłowa odpowiedź z VirusTotal" },
-  "notifSensitiveFile": { "message": "Wykryto poufny plik" },
-  "notifSensitiveFileMsg": { "message": "Skanowanie anulowane dla ochrony danych" },
-  "statusSkippedSensitive": { "message": "Poufny plik - Skanowanie anulowane" },
-  "statusCancelled": { "message": "SKANOWANIE ANULOWANE" },
-
-  "sectionPrivacy": {
-    "message": "Prywatność"
+  "btnResume": {
+    "message": "Wznów monitorowanie"
   },
-  "lookupOnlyLabel": {
-    "message": "Tryb samej weryfikacji — nigdy nie wysyłaj plików"
+  "btnResumeShort": {
+    "message": "Wznów"
   },
-  "lookupOnlyHint": {
-    "message": "Każde pobranie jest sprawdzane w VirusTotal na podstawie skrótu SHA-256, bez wysyłania pliku. Nieznane pliki są tylko zgłaszane."
+  "btnOptions": {
+    "message": "Opcje"
   },
-  "notifLookupOnlySkip": {
-    "message": "Nieznany plik — nie wysłano"
+  "btnClearHistory": {
+    "message": "Wyczyść historię"
   },
-  "notifLookupOnlySkipMsg": {
-    "message": "Nieznany w VirusTotal. Tryb samej weryfikacji zablokował wysyłkę."
+  "btnClear": {
+    "message": "Wyczyść"
   },
-  "notifTooLargeUnknown": {
-    "message": "Za duży do wysłania"
+  "btnCancel": {
+    "message": "Anuluj"
   },
-  "notifTooLargeUnknownMsg": {
-    "message": "Nieznany w VirusTotal i powyżej limitu 32 MB API."
+  "btnShowDetail": {
+    "message": "Zobacz szczegóły"
   },
-  "statusNotUploaded": {
-    "message": "Nie wysłano"
+  "btnAddKey": {
+    "message": "Dodaj klucz"
   },
-  "statusSkippedLookupOnly": {
-    "message": "Nieznany — nie wysłano"
+  "confirmClearTitle": {
+    "message": "Wyczyścić historię?"
   },
-  "statusSkippedTooLarge": {
-    "message": "Za duży — nie wysłano"
+  "confirmClearText": {
+    "message": "Widoczne tu wyniki zostaną trwale usunięte."
+  },
+  "stateKeyTitle": {
+    "message": "Brakuje klucza API"
+  },
+  "stateKeyText": {
+    "message": "Bez niego nie można sprawdzić żadnego pliku."
+  },
+  "stateDangerTitle": {
+    "message": "Nie otwieraj"
+  },
+  "stateSuspectTitle": {
+    "message": "Sprawdź przed otwarciem"
+  },
+  "statePauseTitle": {
+    "message": "Monitorowanie wstrzymane"
+  },
+  "statePauseText": {
+    "message": "Pliki pobierane teraz nie będą sprawdzane."
+  },
+  "stateScanTitle": {
+    "message": "Trwa sprawdzanie"
+  },
+  "stateScanText": {
+    "message": "Wynik pojawi się tutaj."
+  },
+  "stateScanMany": {
+    "message": "Pliki czekające na wynik: $1."
+  },
+  "stateFailedTitle": {
+    "message": "Plik niesprawdzony"
+  },
+  "stateNotSentTitle": {
+    "message": "Plik niewysłany"
+  },
+  "stateEmptyTitle": {
+    "message": "Gotowy do pracy"
+  },
+  "stateEmptyText": {
+    "message": "Następny pobrany plik zostanie sprawdzony automatycznie."
+  },
+  "stateOkTitle": {
+    "message": "Wszystko w porządku"
+  },
+  "stateOkText": {
+    "message": "Ostatnio sprawdzony plik: żaden antywirus go nie zgłasza."
+  },
+  "verdictDanger": {
+    "message": "Niebezpieczny"
+  },
+  "verdictSuspect": {
+    "message": "Podejrzany"
+  },
+  "verdictClean": {
+    "message": "Nic nie wykryto"
+  },
+  "verdictNotSent": {
+    "message": "Niewysłany"
+  },
+  "verdictNotChecked": {
+    "message": "Niesprawdzony"
+  },
+  "detectionCount": {
+    "message": "Antywirusy, które go zgłaszają: $1 z $2."
+  },
+  "reasonSensitive": {
+    "message": "wrażliwa nazwa"
+  },
+  "reasonSensitiveHelp": {
+    "message": "Nazwa wskazuje na dokument osobisty. Plik nie został wysłany do VirusTotal."
+  },
+  "reasonSensitiveWord": {
+    "message": "Rozpoznane w nazwie: „$1”."
+  },
+  "reasonUnknown": {
+    "message": "nieznany"
+  },
+  "reasonUnknownHelp": {
+    "message": "VirusTotal nie zna tego pliku, a nieznanych plików postanowiono nigdy nie wysyłać."
+  },
+  "reasonTooLarge": {
+    "message": "za duży"
+  },
+  "reasonTooLargeHelp": {
+    "message": "Ten plik przekracza limit wysyłania VirusTotal, czyli 32 MB."
+  },
+  "causeSource": {
+    "message": "źródło niedostępne"
+  },
+  "causeSourceHelp": {
+    "message": "Strona źródłowa nie pozwoliła rozszerzeniu odczytać tego pliku. Możesz go sprawdzić ręcznie na virustotal.com."
+  },
+  "causeNetwork": {
+    "message": "utracono połączenie"
+  },
+  "causeNetworkHelp": {
+    "message": "Utracono połączenie z VirusTotal. Pobierz plik ponownie, aby powtórzyć sprawdzanie."
+  },
+  "causeTimeout": {
+    "message": "przekroczono czas"
+  },
+  "causeTimeoutHelp": {
+    "message": "Odpowiedź trwała zbyt długo. Pobierz plik ponownie, aby powtórzyć sprawdzanie."
+  },
+  "causeAuth": {
+    "message": "klucz odrzucony"
+  },
+  "causeAuthHelp": {
+    "message": "VirusTotal odrzucił klucz API. Sprawdź go w opcjach."
+  },
+  "causeQuota": {
+    "message": "osiągnięto limit"
+  },
+  "causeQuotaHelp": {
+    "message": "Osiągnięto limit konta VirusTotal. Pobierz plik ponownie później."
+  },
+  "causeEmpty": {
+    "message": "pusty plik"
+  },
+  "causeEmptyHelp": {
+    "message": "Ten plik jest pusty, nie ma czego sprawdzać."
+  },
+  "causeInterrupted": {
+    "message": "przerwano sprawdzanie"
+  },
+  "causeInterruptedHelp": {
+    "message": "Firefox przerwał sprawdzanie przed końcem. Pobierz plik ponownie, aby je powtórzyć."
+  },
+  "causeServer": {
+    "message": "błąd VirusTotal"
+  },
+  "causeServerHelp": {
+    "message": "VirusTotal odpowiedział błędem. Pobierz plik ponownie później."
+  },
+  "causeNoResult": {
+    "message": "brak wyniku"
+  },
+  "causeNoResultHelp": {
+    "message": "VirusTotal nie zwrócił wyniku dla tego pliku. Pobierz go ponownie później."
   },
   "linkReport": {
-    "message": "Raport VirusTotal"
+    "message": "Otwórz raport VirusTotal"
+  },
+  "historyEmpty": {
+    "message": "Brak sprawdzonych plików."
+  },
+  "errorLoad": {
+    "message": "Nie można odczytać danych rozszerzenia."
+  },
+  "errorSave": {
+    "message": "Nie udało się zapisać. Spróbuj ponownie."
+  },
+  "notifSlow": {
+    "message": "VirusTotal potrzebuje więcej czasu. Wynik pojawi się później."
+  },
+  "optionsTitle": {
+    "message": "Opcje Skanera VirusTotal"
+  },
+  "optReadyTitle": {
+    "message": "Wszystko gotowe"
+  },
+  "optReadyText": {
+    "message": "Pobierane pliki są monitorowane."
+  },
+  "sectionApiKey": {
+    "message": "Klucz API VirusTotal"
+  },
+  "keySaved": {
+    "message": "Klucz zapisany, kończy się na $1. Jest zaszyfrowany i pozostaje na tym komputerze."
+  },
+  "keyStep1": {
+    "message": "Załóż darmowe konto w VirusTotal"
+  },
+  "keyStep2": {
+    "message": "Skopiuj klucz ze strony „API Key”"
+  },
+  "keyStep3": {
+    "message": "Wklej go tutaj, ma 64 znaki"
+  },
+  "keyVerified": {
+    "message": "Klucz sprawdzony i zapisany."
+  },
+  "keyUnverified": {
+    "message": "VirusTotal nie mógł teraz potwierdzić klucza. Mimo to został zapisany."
+  },
+  "keyDeleted": {
+    "message": "Klucz usunięty."
+  },
+  "btnSaveKey": {
+    "message": "Zapisz klucz"
+  },
+  "btnValidating": {
+    "message": "Sprawdzanie…"
+  },
+  "btnReplaceKey": {
+    "message": "Zmień klucz"
+  },
+  "btnDeleteKey": {
+    "message": "Usuń klucz"
+  },
+  "btnDelete": {
+    "message": "Usuń"
+  },
+  "confirmDeleteTitle": {
+    "message": "Usunąć klucz?"
+  },
+  "confirmDeleteText": {
+    "message": "Żaden plik nie będzie sprawdzany, dopóki nie dodasz nowego."
+  },
+  "errorApiKeyEmpty": {
+    "message": "Wklej klucz w pole."
+  },
+  "errorApiKeyInvalid": {
+    "message": "Klucz ma zły format: potrzeba dokładnie 64 znaków, cyfr i liter od a do f."
+  },
+  "errorApiKeyUnauthorized": {
+    "message": "VirusTotal nie rozpoznaje tego klucza. Skopiuj go ponownie ze swojego konta."
+  },
+  "errorApiKeyForbidden": {
+    "message": "VirusTotal odmawia dostępu temu kluczowi. Może być zablokowany lub ograniczony."
+  },
+  "errorApiKeyTimeout": {
+    "message": "VirusTotal zbyt długo nie odpowiada. Spróbuj ponownie za chwilę."
+  },
+  "sectionUnknown": {
+    "message": "Pliki nieznane VirusTotal"
+  },
+  "sendLabel": {
+    "message": "Wysyłaj do analizy"
+  },
+  "sendHelp": {
+    "message": "Dostajesz wynik, ale plik staje się publiczny w VirusTotal."
+  },
+  "neverLabel": {
+    "message": "Nigdy nie wysyłaj"
+  },
+  "neverHelp": {
+    "message": "Sprawdzany jest tylko skrót pliku. Wiesz, że plik jest nieznany, ale nie ma wyniku."
+  },
+  "filterNote": {
+    "message": "W obu przypadkach nazwa wskazująca na dokument osobisty blokuje wysłanie. Filtr może coś przeoczyć."
+  },
+  "sectionTheme": {
+    "message": "Motyw"
+  },
+  "themeLight": {
+    "message": "Jasny"
+  },
+  "themeLightHelp": {
+    "message": "Pomarańczowy i biały"
+  },
+  "themeDark": {
+    "message": "Ciemny"
+  },
+  "themeDarkHelp": {
+    "message": "Pomarańczowy i czarny"
+  },
+  "limitsTitle": {
+    "message": "Darmowe konto VirusTotal"
+  },
+  "limitsMinute": {
+    "message": "Zapytania na minutę"
+  },
+  "limitsDay": {
+    "message": "Zapytania na dzień"
+  },
+  "limitsUpload": {
+    "message": "Rozmiar wysyłki"
+  },
+  "limitsUploadValue": {
+    "message": "32 MB"
+  },
+  "limitsPaid": {
+    "message": "Zobacz płatne plany"
+  },
+  "dataTitle": {
+    "message": "Twoje dane"
+  },
+  "dataText": {
+    "message": "Rozszerzenie wysyła dane wyłącznie do VirusTotal, bez statystyk i śledzenia."
+  },
+  "dataSource": {
+    "message": "Zobacz kod źródłowy"
+  },
+  "guideStep": {
+    "message": "Krok $1 z $2"
+  },
+  "guideSkip": {
+    "message": "Pomiń przewodnik"
+  },
+  "guideNext": {
+    "message": "Dalej"
+  },
+  "guideBack": {
+    "message": "Wstecz"
+  },
+  "guideFinish": {
+    "message": "Zakończ"
+  },
+  "guideCheckKey": {
+    "message": "Sprawdź klucz"
+  },
+  "guideKeyNote": {
+    "message": "Zostanie zaszyfrowany i pozostanie na tym komputerze."
+  },
+  "guideChoose": {
+    "message": "Wybierz jedną z dwóch opcji."
+  },
+  "guide1Title": {
+    "message": "Zacznij od dodania klucza VirusTotal"
+  },
+  "guide1Text": {
+    "message": "Dzięki temu darmowemu kluczowi pliki sprawdza ponad 70 antywirusów."
+  },
+  "guide2Title": {
+    "message": "Co robić z nieznanymi plikami?"
+  },
+  "guide2Text": {
+    "message": "Gdy VirusTotal zna już plik, nic nie jest wysyłane. O pozostałych decydujesz ty."
+  },
+  "guide3Title": {
+    "message": "Gotowe"
+  },
+  "guide3Text": {
+    "message": "Następny pobrany plik zostanie sprawdzony automatycznie. Kliknij ikonę strażnika na pasku Firefoksa, aby zobaczyć wyniki lub wstrzymać monitorowanie."
   }
 }

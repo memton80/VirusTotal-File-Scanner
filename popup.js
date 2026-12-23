@@ -1,453 +1,306 @@
-// === Popup - Interface utilisateur popup ===
+// === Popup - Le gardien et l'historique ===
+// Cette page ne fait que lire le stockage et le dessiner. Elle se redessine
+// quand le stockage change, donc un verdict qui tombe s'affiche tout seul.
 
-// === Vérification des dépendances ===
-if (typeof VTUtils === 'undefined') {
-  console.error('VTUtils non chargé !');
-}
-if (typeof VTIcons === 'undefined') {
-  console.error('VTIcons non chargé !');
-}
-if (typeof scanHistory === 'undefined') {
-  console.error('scanHistory non chargé !');
-}
+(() => {
+  const $ = id => document.getElementById(id);
+  const t = (cle, valeurs) => VTUtils.t(cle, valeurs);
 
-// === DARK MODE ===
-async function updateThemeUI() {
-  try {
-    const isDark = await VTUtils.loadTheme();
-    const toggle = document.getElementById('dark-mode-toggle');
-    if (toggle) toggle.checked = isDark;
-  } catch (e) {
-    console.error('Erreur updateThemeUI:', e);
+  // Décor, humeur du gardien et textes de chaque état
+  const ETATS = {
+    cle: { decor: 'jaune', humeur: 'cle', titre: 'stateKeyTitle', texte: () => t('stateKeyText') },
+    danger: { decor: 'rouge', humeur: 'danger', titre: 'stateDangerTitle', texte: signalement },
+    pause: { decor: 'brun', humeur: 'pause', titre: 'statePauseTitle', texte: () => t('statePauseText') },
+    scan: { decor: 'orange', humeur: 'scan', titre: 'stateScanTitle', texte: () => t('stateScanText') },
+    suspect: { decor: 'jaune', humeur: 'suspect', titre: 'stateSuspectTitle', texte: signalement },
+    echec: { decor: 'brun', humeur: 'echec', titre: 'stateFailedTitle', texte: e => t(VTEtat.cause(e)[1]) },
+    non_envoye: { decor: 'orange', humeur: 'scan', titre: 'stateNotSentTitle', texte: e => t(VTEtat.raison(e)[1]) },
+    vide: { decor: 'orange', humeur: 'ok', titre: 'stateEmptyTitle', texte: () => t('stateEmptyText') },
+    ok: { decor: 'orange', humeur: 'ok', titre: 'stateOkTitle', texte: () => t('stateOkText') }
+  };
+  const VERDICTS = {
+    danger: 'verdictDanger',
+    suspect: 'verdictSuspect',
+    ok: 'verdictClean',
+    non_envoye: 'verdictNotSent',
+    non_verifie: 'verdictNotChecked'
+  };
+
+  const ouvertes = new Set();   // lignes dépliées
+  let confirmation = false;     // « Vider l'historique ? » est affiché
+  let historique = [];
+
+  function signalement(entree) {
+    return t('detectionCount', [entree.detections, entree.totalEngines]);
   }
-}
 
-// === ÉTAT DE LA SURVEILLANCE ===
-// Note: getScanningState et setScanningState sont définis dans utils.js
-// On utilise les fonctions de VTUtils directement
-
-async function handleToggleScanning() {
-  try {
-    const currentState = await VTUtils.isScanningEnabled();
-    await VTUtils.setScanningState(!currentState);
-    await updateUI();
-  } catch (err) {
-    console.error('Erreur toggle état:', err);
+  function element(balise, classe, texte) {
+    const el = document.createElement(balise);
+    if (classe) el.className = classe;
+    if (texte !== undefined) el.textContent = texte;
+    return el;
   }
-}
 
-async function updateUI() {
-  const enabled = await VTUtils.isScanningEnabled();
-  const toggleBtn = document.getElementById('toggle-scan');
-  const header = document.getElementById('header');
-  const headerText = document.getElementById('header-text');
-  const statusBanner = document.getElementById('status-banner');
-
-  headerText.textContent = VTUtils.t('popupTitle');
-
-  if (enabled) {
-    toggleBtn.textContent = '';
-    toggleBtn.appendChild(VTIcons.pause(15));
-    toggleBtn.className = 'btn btn-icon';
-    toggleBtn.title = VTUtils.t('btnPause');
-    header.classList.remove('paused');
-    statusBanner.classList.remove('show');
-  } else {
-    toggleBtn.textContent = '';
-    toggleBtn.appendChild(VTIcons.play(15));
-    toggleBtn.className = 'btn btn-icon state-paused';
-    toggleBtn.title = VTUtils.t('btnResume');
-    header.classList.add('paused');
-    statusBanner.classList.add('show');
+  function bouton(texte, action, classe = 'bouton cran') {
+    const el = element('button', classe, texte);
+    el.type = 'button';
+    el.addEventListener('click', action);
+    return el;
   }
-}
 
-// === Event Listeners (attendre que le DOM soit prêt) ===
-document.addEventListener('DOMContentLoaded', () => {
-  console.log('Popup DOM chargé');
-  
-  // === NAVIGATION ===
-  const optionsBtn = document.getElementById('options');
-  if (optionsBtn) {
-    optionsBtn.addEventListener('click', () => {
-      console.log('Clic sur options');
-      try { 
-        browser.runtime.openOptionsPage(); 
-      } catch (e) { 
-        console.error('Erreur ouverture options:', e);
-        window.open('options.html'); 
+  // Les entrées d'avant la 1.9 n'ont pas d'identifiant
+  const cleDe = entree => entree.id || `${entree.timestamp}-${entree.filename}`;
+
+  // === Âge : « il y a 2 min », « hier » ===
+  const relatif = new Intl.RelativeTimeFormat(browser.i18n.getUILanguage(), { numeric: 'auto', style: 'short' });
+  function age(timestamp) {
+    const secondes = Math.max(0, (Date.now() - timestamp) / 1000);
+    if (!Number.isFinite(secondes)) return '';
+    if (secondes < 60) return relatif.format(0, 'second');
+    if (secondes < 3600) return relatif.format(-Math.floor(secondes / 60), 'minute');
+    // Par jour de calendrier : un fichier de 23 h est « hier » dès minuit
+    const minuit = new Date().setHours(0, 0, 0, 0);
+    if (timestamp >= minuit) return relatif.format(-Math.floor(secondes / 3600), 'hour');
+    return relatif.format(-Math.ceil((minuit - timestamp) / 86400000), 'day');
+  }
+
+  // === Le gardien ===
+  function dessinerScene({ etat, entree, nouvelle, actifs }, enPause) {
+    const modele = ETATS[etat];
+    const boutonPause = $('pause');
+    boutonPause.replaceChildren(VTPixels.icone(enPause ? 'lecture' : 'pause'));
+    boutonPause.title = t(enPause ? 'btnResume' : 'btnPause');
+    boutonPause.setAttribute('aria-label', boutonPause.title);
+
+    if (confirmation) return dessinerConfirmation();
+
+    $('scene').dataset.decor = modele.decor;
+    $('gardien').replaceChildren(VTPixels.gardien(modele.humeur));
+
+    const nomme = entree && actifs < 2;
+    ecrire('titre', t(modele.titre));
+    ecrire('fichier', nomme || (entree && etat !== 'scan') ? entree.filename : '');
+    ecrire('texte', etat === 'scan' && !nomme ? t('stateScanMany', actifs) : modele.texte(entree));
+    $('progres').hidden = etat !== 'scan';
+
+    const actions = [];
+    if (etat === 'cle') actions.push(bouton(t('btnAddKey'), ouvrirOptions));
+    if (etat === 'pause') actions.push(bouton(t('btnResumeShort'), basculerPause));
+    if (nouvelle) actions.push(bouton(t('btnShowDetail'), () => ouvrir(entree)));
+    remplacerActions(actions);
+  }
+
+  function dessinerConfirmation() {
+    $('scene').dataset.decor = 'orange';
+    $('gardien').replaceChildren(VTPixels.gardien('suspect'));
+    ecrire('titre', t('confirmClearTitle'));
+    ecrire('fichier', '');
+    ecrire('texte', t('confirmClearText'));
+    $('progres').hidden = true;
+    remplacerActions([
+      bouton(t('btnClear'), vider, 'bouton danger cran'),
+      bouton(t('btnCancel'), () => demanderConfirmation(false), 'lien')
+    ]);
+  }
+
+  // Ne touche au texte que s'il change : la bulle est lue à voix haute
+  function ecrire(id, texte) {
+    const el = $(id);
+    if (el.textContent !== texte) el.textContent = texte;
+    el.hidden = !texte;
+    if (id === 'fichier') el.title = texte;
+  }
+
+  function remplacerActions(boutons) {
+    const zone = $('actions');
+    const avait = zone.contains(document.activeElement);
+    zone.replaceChildren(...boutons);
+    if (avait) boutons[0]?.focus();
+  }
+
+  // === L'historique ===
+  function dessinerListe() {
+    const focus = document.activeElement?.closest?.('.ligne')?.dataset.cle;
+    $('liste').replaceChildren(...historique.map(dessinerLigne));
+    $('vide').hidden = historique.length > 0;
+    $('vider').hidden = historique.length === 0;
+    if (focus) ligneDe(focus)?.querySelector('button').focus();
+  }
+
+  const ligneDe = cle => [...$('liste').children].find(li => li.dataset.cle === cle);
+
+  function dessinerLigne(entree) {
+    const cle = cleDe(entree);
+    const verdict = VTEtat.classer(entree);
+    const ouverte = ouvertes.has(cle);
+
+    const li = element('li', 'ligne');
+    li.dataset.cle = cle;
+    li.toggleAttribute('data-ouverte', ouverte);
+
+    const resume = bouton(undefined, () => basculer(entree), 'resume');
+    resume.setAttribute('aria-expanded', String(ouverte));
+
+    const pastille = element('span', 'pastille');
+    pastille.dataset.verdict = verdict;
+    pastille.append(VTPixels.icone(verdict));
+
+    const noms = element('span', 'noms');
+    const nom = element('span', 'nom', entree.filename);
+    nom.title = entree.filename;
+    const precisions = [t(VERDICTS[verdict])];
+    if (verdict === 'non_envoye') precisions.push(t(VTEtat.raison(entree)[0]));
+    if (verdict === 'non_verifie') precisions.push(t(VTEtat.cause(entree)[0]));
+    precisions.push(age(entree.timestamp));
+    const sous = element('span', 'sous', precisions.filter(Boolean).join(', '));
+    if (entree.timestamp) sous.title = new Date(entree.timestamp).toLocaleString(browser.i18n.getUILanguage());
+    noms.append(nom, sous);
+
+    resume.append(pastille, noms);
+    if (!['non_envoye', 'non_verifie'].includes(verdict)) {
+      resume.append(element('span', 'score', `${entree.detections}/${entree.totalEngines}`));
+    }
+    li.append(resume);
+    if (ouverte) li.append(dessinerDetail(entree, verdict));
+    return li;
+  }
+
+  function dessinerDetail(entree, verdict) {
+    const detail = element('div', 'detail');
+
+    if (verdict === 'non_envoye') {
+      detail.append(element('p', '', t(VTEtat.raison(entree)[1])));
+      if (entree.keyword) detail.append(element('p', '', t('reasonSensitiveWord', entree.keyword)));
+    } else if (verdict === 'non_verifie') {
+      detail.append(element('p', '', t(VTEtat.cause(entree)[1])));
+    } else {
+      const carres = element('div', 'moteurs');
+      carres.dataset.verdict = verdict;
+      carres.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < Math.min(entree.totalEngines, 140); i++) {
+        carres.append(element('i', i < entree.detections ? 'touche' : ''));
       }
-    });
-  } else {
-    console.error('Bouton options non trouvé');
-  }
+      detail.append(carres, element('p', '', signalement(entree)));
+      if (/^[a-f0-9]{64}$/i.test(entree.sha256 || '')) detail.append(lienRapport(entree.sha256));
 
-  // === TOGGLE SURVEILLANCE ===
-  const toggleBtn = document.getElementById('toggle-scan');
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', async () => {
-      console.log('Toggle surveillance');
-      await handleToggleScanning();
-    });
-  }
-
-  // === CLEAR HISTORY ===
-  const clearBtn = document.getElementById('clear-history');
-  if (clearBtn) {
-    clearBtn.addEventListener('click', async () => {
-      console.log('Clear historique');
-      if (!confirm(VTUtils.t('confirmClearHistory'))) return;
-      
-      try {
-        if (typeof scanHistory !== 'undefined') {
-          await scanHistory.clear();
-          await renderLast();
-        } else {
-          console.error('scanHistory non disponible');
-        }
-      } catch (err) {
-        console.error('Erreur suppression historique:', err);
-        alert(VTUtils.t('errorClearHistory'));
+      const trouvailles = element('dl', 'trouvailles');
+      for (const [moteur, r] of Object.entries(entree.perEngine || {})) {
+        if (r?.category !== 'malicious') continue;
+        trouvailles.append(element('dt', '', moteur), element('dd', '', String(r.result || '').slice(0, 100)));
       }
-    });
-  }
-});
-
-// === RENDER HISTORY ===
-async function renderLast() {
-  const out = document.getElementById('result');
-  
-  if (!out) {
-    console.error('Element #result non trouvé');
-    return;
-  }
-  
-  if (typeof scanHistory === 'undefined') {
-    console.error('scanHistory non disponible');
-    out.textContent = 'Erreur: scanHistory non chargé';
-    return;
-  }
-  
-  try {
-    const history = await scanHistory.getAll();
-
-    if (history.length === 0) {
-      out.textContent = '';
-      
-      const emptyState = document.createElement('div');
-      emptyState.className = 'empty-state';
-      
-      const icon = document.createElement('div');
-      icon.className = 'empty-state-icon';
-      icon.appendChild(VTIcons.inbox(48));
-      
-      const title = document.createElement('div');
-      title.className = 'empty-state-text';
-      title.textContent = VTUtils.t('emptyStateTitle');
-      
-      const subtext = document.createElement('div');
-      subtext.className = 'empty-state-subtext';
-      subtext.textContent = VTUtils.t('emptyStateSubtext');
-      
-      emptyState.appendChild(icon);
-      emptyState.appendChild(title);
-      emptyState.appendChild(subtext);
-      out.appendChild(emptyState);
-      return;
+      if (trouvailles.children.length) detail.append(trouvailles);
     }
 
-    out.textContent = '';
-    const listContainer = document.createElement('div');
-    listContainer.className = 'history-list';
-    
-    for (const r of history) {
-      const safeFilename = VTUtils.escapeHtml(r.filename || "fichier_inconnu");
-      const safeDate = VTUtils.escapeHtml(new Date(r.timestamp || Date.now()).toLocaleString());
-      const detections = VTUtils.sanitizeNumber(r.detections, 0);
-      const totalEngines = VTUtils.sanitizeNumber(r.totalEngines, 0);
-      
-      // === FICHIER IGNORÉ (sensible, inconnu non envoyé, trop gros) ===
-      if (r.skipped) {
-        const reason = r.reason || 'sensitive';
-        const isSensitive = reason === 'sensitive';
+    return detail;
+  }
 
-        const itemDiv = document.createElement('div');
-        itemDiv.className = 'history-item skipped';
+  function lienRapport(sha256) {
+    const p = element('p');
+    const lien = element('a', '', t('linkReport'));
+    lien.href = `https://www.virustotal.com/gui/file/${sha256}`;
+    lien.target = '_blank';
+    lien.rel = 'noopener noreferrer';
+    p.append(lien);
+    return p;
+  }
 
-        // Bandeau dans le coin : "Scan annulé" ou "Non envoyé"
-        const cancelledBanner = document.createElement('div');
-        cancelledBanner.className = 'cancelled-banner';
-        cancelledBanner.textContent = isSensitive
-          ? VTUtils.t('statusCancelled')
-          : VTUtils.t('statusNotUploaded');
-        itemDiv.appendChild(cancelledBanner);
-
-        const itemHeader = document.createElement('div');
-        itemHeader.className = 'item-header';
-        itemHeader.style.marginTop = '20px';
-
-        const itemFilename = document.createElement('div');
-        itemFilename.className = 'item-filename';
-        const fileIcon = VTIcons.fileText(14);
-        fileIcon.style.stroke = 'var(--br-warning)';
-        fileIcon.style.opacity = '0.5';
-        itemFilename.appendChild(fileIcon);
-
-        const filenameSpan = document.createElement('span');
-        filenameSpan.title = safeFilename;
-        filenameSpan.textContent = ' ' + safeFilename;
-        if (isSensitive) {
-          // Barré uniquement pour les fichiers bloqués par le filtre sensible
-          filenameSpan.style.textDecoration = 'line-through';
-        }
-        filenameSpan.style.color = 'var(--br-window-fg-dim)';
-        itemFilename.appendChild(filenameSpan);
-
-        const itemStatus = document.createElement('div');
-        itemStatus.className = 'item-status';
-        let statusIcon;
-        if (isSensitive) {
-          statusIcon = VTIcons.shieldAlert(18);
-        } else if (reason === 'too_large') {
-          statusIcon = VTIcons.alertTriangle(18);
-        } else {
-          statusIcon = VTIcons.helpCircle(18);
-        }
-        statusIcon.style.stroke = 'var(--br-warning)';
-        itemStatus.appendChild(statusIcon);
-
-        itemHeader.appendChild(itemFilename);
-        itemHeader.appendChild(itemStatus);
-
-        const itemMeta = document.createElement('div');
-        itemMeta.className = 'item-meta';
-
-        const itemDate = document.createElement('div');
-        itemDate.className = 'item-date';
-        const clockIcon = VTIcons.clock(12);
-        clockIcon.style.stroke = 'var(--text-hint)';
-        itemDate.appendChild(clockIcon);
-        itemDate.appendChild(document.createTextNode(' ' + safeDate));
-
-        const skipBadge = document.createElement('div');
-        skipBadge.className = 'detection-badge skipped';
-        let badgeIcon;
-        if (isSensitive) badgeIcon = VTIcons.shieldCheck(12);
-        else if (reason === 'too_large') badgeIcon = VTIcons.alertTriangle(12);
-        else badgeIcon = VTIcons.helpCircle(12);
-        badgeIcon.style.verticalAlign = 'middle';
-        badgeIcon.style.marginRight = '4px';
-        skipBadge.appendChild(badgeIcon);
-        let badgeKey = 'statusSkippedSensitive';
-        if (reason === 'lookup_only') badgeKey = 'statusSkippedLookupOnly';
-        else if (reason === 'too_large') badgeKey = 'statusSkippedTooLarge';
-        skipBadge.appendChild(document.createTextNode(' ' + VTUtils.t(badgeKey)));
-
-        itemMeta.appendChild(itemDate);
-        itemMeta.appendChild(skipBadge);
-
-        itemDiv.appendChild(itemHeader);
-        itemDiv.appendChild(itemMeta);
-        listContainer.appendChild(itemDiv);
-        continue;
-      }
-      
-      let statusClass = 'safe';
-      let statusIcon = VTIcons.check(16);
-      statusIcon.classList.add('status-icon-safe');
-      let badgeClass = 'safe';
-      
-      if (totalEngines > 0) {
-        const detectionRate = (detections / totalEngines) * 100;
-        
-        if (detectionRate >= 10) {
-          statusClass = 'malicious';
-          statusIcon = VTIcons.shieldAlert(16);
-          statusIcon.classList.add('status-icon-malicious');
-          badgeClass = 'malicious';
-        } else if (detectionRate > 0) {
-          statusClass = 'suspicious';
-          statusIcon = VTIcons.alertTriangle(16);
-          statusIcon.classList.add('status-icon-suspicious');
-          badgeClass = 'suspicious';
-        }
-      }
-
-      const itemDiv = document.createElement('div');
-      itemDiv.className = `history-item ${statusClass}`;
-      
-      // Header
-      const itemHeader = document.createElement('div');
-      itemHeader.className = 'item-header';
-      
-      const itemFilename = document.createElement('div');
-      itemFilename.className = 'item-filename';
-      const fileIcon = VTIcons.fileText(14);
-      itemFilename.appendChild(fileIcon);
-      
-      const filenameSpan = document.createElement('span');
-      filenameSpan.title = safeFilename;
-      filenameSpan.textContent = ' ' + safeFilename;
-      itemFilename.appendChild(filenameSpan);
-      
-      const itemStatus = document.createElement('div');
-      itemStatus.className = 'item-status';
-      itemStatus.appendChild(statusIcon);
-      
-      itemHeader.appendChild(itemFilename);
-      itemHeader.appendChild(itemStatus);
-      
-      // Meta
-      const itemMeta = document.createElement('div');
-      itemMeta.className = 'item-meta';
-      
-      const itemDate = document.createElement('div');
-      itemDate.className = 'item-date';
-      const clockIcon = VTIcons.clock(12);
-      itemDate.appendChild(clockIcon);
-      itemDate.appendChild(document.createTextNode(' ' + safeDate));
-      
-      const detectionBadge = document.createElement('div');
-      detectionBadge.className = `detection-badge ${badgeClass}`;
-      detectionBadge.textContent = `${detections}/${totalEngines} ${VTUtils.t('detections')}`;
-
-      itemMeta.appendChild(itemDate);
-
-      // Lien vers le rapport complet sur virustotal.com
-      if (r.sha256 && /^[a-f0-9]{64}$/i.test(r.sha256)) {
-        const reportLink = document.createElement('a');
-        reportLink.className = 'report-link';
-        reportLink.href = `https://www.virustotal.com/gui/file/${r.sha256}`;
-        reportLink.target = '_blank';
-        reportLink.rel = 'noopener noreferrer';
-        reportLink.title = VTUtils.t('linkReport');
-        reportLink.appendChild(VTIcons.externalLink(10));
-        reportLink.appendChild(document.createTextNode(' ' + VTUtils.t('linkReport')));
-        itemMeta.appendChild(reportLink);
-      }
-
-      itemMeta.appendChild(detectionBadge);
-      
-      itemDiv.appendChild(itemHeader);
-      itemDiv.appendChild(itemMeta);
-      
-      // Details par moteur
-      if (r.perEngine && typeof r.perEngine === 'object') {
-        const details = document.createElement('details');
-        
-        const summary = document.createElement('summary');
-        const searchIcon = VTIcons.search(12);
-        summary.appendChild(searchIcon);
-        summary.appendChild(document.createTextNode(' ' + VTUtils.t('detailsEngines')));
-        details.appendChild(summary);
-        
-        const engineTableDiv = document.createElement('div');
-        engineTableDiv.className = 'engine-table';
-        
-        const table = document.createElement('table');
-        
-        // Thead
-        const thead = document.createElement('thead');
-        const headerRow = document.createElement('tr');
-        
-        const thEngine = document.createElement('th');
-        thEngine.textContent = VTUtils.t('tableEngine');
-        const thResult = document.createElement('th');
-        thResult.textContent = VTUtils.t('tableResult');
-        const thStatus = document.createElement('th');
-        thStatus.textContent = VTUtils.t('tableStatus');
-        
-        headerRow.appendChild(thEngine);
-        headerRow.appendChild(thResult);
-        headerRow.appendChild(thStatus);
-        thead.appendChild(headerRow);
-        table.appendChild(thead);
-        
-        // Tbody
-        const tbody = document.createElement('tbody');
-        
-        for (const [engine, result] of Object.entries(r.perEngine)) {
-          if (!result || typeof result !== 'object') continue;
-          
-          const safeEngine = VTUtils.escapeHtml(String(engine).substring(0, 50));
-          const safeCategory = VTUtils.escapeHtml(String(result.category || 'unknown').substring(0, 30));
-          const safeResult = VTUtils.escapeHtml(String(result.result || '-').substring(0, 100));
-          
-          let statusIcon;
-          if (safeCategory === 'malicious') {
-            statusIcon = VTIcons.shieldAlert(12);
-            statusIcon.classList.add('status-icon-malicious');
-          } else if (safeCategory === 'suspicious') {
-            statusIcon = VTIcons.alertTriangle(12);
-            statusIcon.classList.add('status-icon-suspicious');
-          } else if (safeCategory === 'undetected') {
-            statusIcon = VTIcons.check(12);
-            statusIcon.classList.add('status-icon-safe');
-          } else {
-            statusIcon = VTIcons.helpCircle(12);
-            statusIcon.classList.add('status-icon-unknown');
-          }
-          
-          const row = document.createElement('tr');
-          
-          const tdEngine = document.createElement('td');
-          const strongEngine = document.createElement('strong');
-          strongEngine.textContent = safeEngine;
-          tdEngine.appendChild(strongEngine);
-          
-          const tdResult = document.createElement('td');
-          tdResult.textContent = safeResult;
-          
-          const tdStatus = document.createElement('td');
-          tdStatus.appendChild(statusIcon);
-          tdStatus.appendChild(document.createTextNode(' ' + safeCategory));
-          
-          row.appendChild(tdEngine);
-          row.appendChild(tdResult);
-          row.appendChild(tdStatus);
-          tbody.appendChild(row);
-        }
-        
-        table.appendChild(tbody);
-        engineTableDiv.appendChild(table);
-        details.appendChild(engineTableDiv);
-        itemDiv.appendChild(details);
-      }
-      
-      listContainer.appendChild(itemDiv);
+  // === Actions ===
+  function basculer(entree) {
+    const cle = cleDe(entree);
+    if (ouvertes.has(cle)) {
+      ouvertes.delete(cle);
+      dessinerListe();
+    } else {
+      ouvrir(entree);
     }
-    
-    out.appendChild(listContainer);
-    
-  } catch (err) {
-    console.error('Erreur renderLast:', err);
-    out.textContent = '';
-    const errorDiv = document.createElement('div');
-    errorDiv.className = 'error-state';
-    errorDiv.textContent = VTUtils.t('errorLoadHistory');
-    out.appendChild(errorDiv);
   }
-}
 
-// === INIT ===
-document.addEventListener('DOMContentLoaded', async () => {
-  console.log('Popup initialisation...');
-  
-  if (typeof VTUtils === 'undefined') {
-    console.error('VTUtils non chargé - arrêt');
-    document.getElementById('result').textContent = 'Erreur de chargement (VTUtils)';
-    return;
+  function ouvrir(entree) {
+    const cle = cleDe(entree);
+    ouvertes.add(cle);
+    dessinerListe();
+    const li = ligneDe(cle);
+    li?.scrollIntoView({ block: 'nearest' });
+    li?.querySelector('button').focus();
+    scanHistory.marquerVue(entree.id).catch(e => console.error('[Popup]', e));
   }
-  
-  if (typeof VTIcons === 'undefined') {
-    console.error('VTIcons non chargé - arrêt');
-    document.getElementById('result').textContent = 'Erreur de chargement (VTIcons)';
-    return;
+
+  async function basculerPause() {
+    await VTUtils.setScanningState(!(await VTUtils.isScanningEnabled()));
+    await actualiser();
   }
-  
-  VTUtils.translatePage();
-  await updateThemeUI();
-  await updateUI();
-  await renderLast();
-  console.log('Popup initialisé');
-});
+
+  async function demanderConfirmation(oui) {
+    confirmation = oui;
+    await actualiser();
+    if (oui) $('actions').lastElementChild.focus();
+    else $('vider').focus();
+  }
+
+  async function vider() {
+    confirmation = false;
+    ouvertes.clear();
+    await scanHistory.clear();
+    await actualiser();
+    $('pause').focus();
+  }
+
+  function ouvrirOptions() {
+    browser.runtime.openOptionsPage();
+    window.close();
+  }
+
+  // === Lecture et affichage ===
+  let dernierHistorique = null;
+  // Si une lecture plus récente démarre entre-temps, c'est elle qui dessine
+  let enCours;
+  function actualiser() {
+    const appel = lireEtDessiner(() => appel === enCours);
+    return (enCours = appel);
+  }
+
+  async function lireEtDessiner(aJour) {
+    const [cle, surveille, liste, actifs] = await Promise.all([
+      VTUtils.getApiKey(), VTUtils.isScanningEnabled(), scanHistory.getAll(), suivi.liste()
+    ]);
+    if (!aJour()) return enCours;
+    historique = liste;
+    if (!historique.length) confirmation = false;
+    dessinerScene(VTEtat.choisir({ cle: !!cle, surveille, historique, actifs }), !surveille);
+
+    // Redessiner la liste ferait perdre la position : seulement si elle change
+    const empreinte = JSON.stringify(historique.map(cleDe));
+    if (empreinte !== dernierHistorique) {
+      dernierHistorique = empreinte;
+      dessinerListe();
+    }
+  }
+
+  async function demarrer() {
+    document.documentElement.lang = browser.i18n.getUILanguage();
+    VTUtils.translatePage();
+    await VTUtils.loadTheme();
+
+    $('options').append(VTPixels.icone('options'));
+    $('options').setAttribute('aria-label', $('options').title);
+    $('options').addEventListener('click', ouvrirOptions);
+    $('pause').addEventListener('click', basculerPause);
+    $('vider').addEventListener('click', () => demanderConfirmation(true));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && confirmation) {
+        e.preventDefault(); // sinon Firefox ferme le popup
+        demanderConfirmation(false);
+      }
+    });
+
+    await actualiser();
+    browser.storage.onChanged.addListener(() => actualiser().catch(e => console.error('[Popup]', e)));
+    // Réveille l'arrière-plan, qui range alors les analyses coupées
+    browser.runtime.sendMessage({ type: 'vt_reveil' }).catch(() => {});
+  }
+
+  demarrer().catch(e => {
+    console.error('[Popup] Démarrage impossible:', e);
+    ecrire('titre', VTUtils.t('errorLoad'));
+  });
+})();

@@ -11,35 +11,16 @@ const VTUtils = {
 
   translatePage() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
-      const key = el.getAttribute('data-i18n');
-      const translation = this.t(key);
-      
-      if (el.tagName === 'INPUT' && el.type === 'text') {
-        el.placeholder = translation;
-      } else {
-        el.textContent = translation;
-      }
+      el.textContent = this.t(el.getAttribute('data-i18n'));
     });
     
     document.querySelectorAll('[data-i18n-title]').forEach(el => {
       const key = el.getAttribute('data-i18n-title');
       el.title = this.t(key);
     });
-
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-      const key = el.getAttribute('data-i18n-placeholder');
-      el.placeholder = this.t(key);
-    });
   },
 
   // === SÉCURITÉ ===
-  escapeHtml(text) {
-    if (text === null || text === undefined) return '';
-    const div = document.createElement('div');
-    div.textContent = String(text);
-    return div.innerHTML;
-  },
-
   isValidApiKey(key) {
     return typeof key === 'string' && /^[a-f0-9]{64}$/i.test(key);
   },
@@ -97,10 +78,9 @@ const VTUtils = {
     return isDark;
   },
 
-  async toggleTheme() {
-    const isDark = document.body.classList.toggle('dark-mode');
+  async setTheme(isDark) {
+    document.body.classList.toggle('dark-mode', isDark);
     await browser.storage.local.set({ darkMode: isDark });
-    return isDark;
   },
 
   // === NOTIFICATIONS ===
@@ -338,27 +318,6 @@ const VTUtils = {
     }
   }
 };
-
-// Pour compatibilité avec le code existant
-const t = VTUtils.t.bind(VTUtils);
-const escapeHtml = VTUtils.escapeHtml.bind(VTUtils);
-const isValidApiKey = VTUtils.isValidApiKey.bind(VTUtils);
-const sanitizeFilename = VTUtils.sanitizeFilename.bind(VTUtils);
-const sanitizeUrl = VTUtils.sanitizeUrl.bind(VTUtils);
-const extractFilename = VTUtils.extractFilename.bind(VTUtils);
-const sanitizeNumber = VTUtils.sanitizeNumber.bind(VTUtils);
-const calculateSHA256 = VTUtils.calculateSHA256.bind(VTUtils);
-const loadTheme = VTUtils.loadTheme.bind(VTUtils);
-const toggleTheme = VTUtils.toggleTheme.bind(VTUtils);
-const notify = VTUtils.notify.bind(VTUtils);
-const isScanningEnabled = VTUtils.isScanningEnabled.bind(VTUtils);
-const setScanningState = VTUtils.setScanningState.bind(VTUtils);
-const isLookupOnlyEnabled = VTUtils.isLookupOnlyEnabled.bind(VTUtils);
-const setLookupOnlyState = VTUtils.setLookupOnlyState.bind(VTUtils);
-const getApiKey = VTUtils.getApiKey.bind(VTUtils);
-const setApiKey = VTUtils.setApiKey.bind(VTUtils);
-const clearApiKey = VTUtils.clearApiKey.bind(VTUtils);
-const translatePage = VTUtils.translatePage.bind(VTUtils);
 
 // Export pour les tests Node.js
 if (typeof module !== 'undefined' && module.exports) {

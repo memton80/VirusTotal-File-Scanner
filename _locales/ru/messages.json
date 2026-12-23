@@ -1,185 +1,424 @@
 {
   "extensionName": {
     "message": "Сканер файлов VirusTotal",
-    "description": "Название расширения"
-    ,
-  
-  "onboardingDarkModeTitle": { "message": "Выберите тему" },
-  "onboardingDarkModeText": { "message": "Включите тёмный режим для комфортной работы ночью или оставьте светлую тему." },
-  "onboardingApiKeyTitle": { "message": "Настройте API-ключ" },
-  "onboardingApiKeyText": { "message": "Для сканирования файлов вам нужен бесплатный API-ключ VirusTotal. Введите его здесь!" },
-  "onboardingHowToTitle": { "message": "Как получить ключ?" },
-  "onboardingHowToText": { "message": "Ещё нет ключа? Следуйте этим шагам, чтобы получить его бесплатно на VirusTotal." },
-  "onboardingNext": { "message": "Далее →" },
-  "onboardingBack": { "message": "← Назад" },
-  "onboardingFinish": { "message": "Готово ✓" },
-  "onboardingSkip": { "message": "Пропустить ✕" },
-  "onboardingWarningTitle": { "message": "⚠ Важное предупреждение" },
-  "onboardingWarningPublicTitle": { "message": "Файлы становятся публичными" },
-  "onboardingWarningPublic": { "message": "Любой файл, загруженный на VirusTotal, становится публичным и доступным для всех. Никогда не сканируйте конфиденциальные, личные или профессиональные документы." },
-  "onboardingWarningFilterTitle": { "message": "Фильтр не на 100% надёжен" },
-  "onboardingWarningFilter": { "message": "Автоматическое обнаружение конфиденциальных файлов может пропустить некоторые файлы. Будьте бдительны и всегда проверяйте содержимое перед загрузкой важных файлов." },
-  "onboardingWarningPauseTitle": { "message": "Сканирование можно временно приостановить" },
-  "onboardingWarningPause": { "message": "Вы можете приостановить сканирование в любой момент из popup. Файлы, загруженные во время паузы, не будут проверены." },
-  "onboardingWarningUnderstood": { "message": "Понятно ✓" }
-},
+    "description": "Название расширения",
+    "onboardingDarkModeTitle": {
+      "message": "Выберите тему"
+    },
+    "onboardingDarkModeText": {
+      "message": "Включите тёмный режим для комфортной работы ночью или оставьте светлую тему."
+    },
+    "onboardingApiKeyTitle": {
+      "message": "Настройте API-ключ"
+    },
+    "onboardingApiKeyText": {
+      "message": "Для сканирования файлов вам нужен бесплатный API-ключ VirusTotal. Введите его здесь!"
+    },
+    "onboardingHowToTitle": {
+      "message": "Как получить ключ?"
+    },
+    "onboardingHowToText": {
+      "message": "Ещё нет ключа? Следуйте этим шагам, чтобы получить его бесплатно на VirusTotal."
+    },
+    "onboardingNext": {
+      "message": "Далее →"
+    },
+    "onboardingBack": {
+      "message": "← Назад"
+    },
+    "onboardingFinish": {
+      "message": "Готово ✓"
+    },
+    "onboardingSkip": {
+      "message": "Пропустить ✕"
+    },
+    "onboardingWarningTitle": {
+      "message": "⚠ Важное предупреждение"
+    },
+    "onboardingWarningPublicTitle": {
+      "message": "Файлы становятся публичными"
+    },
+    "onboardingWarningPublic": {
+      "message": "Любой файл, загруженный на VirusTotal, становится публичным и доступным для всех. Никогда не сканируйте конфиденциальные, личные или профессиональные документы."
+    },
+    "onboardingWarningFilterTitle": {
+      "message": "Фильтр не на 100% надёжен"
+    },
+    "onboardingWarningFilter": {
+      "message": "Автоматическое обнаружение конфиденциальных файлов может пропустить некоторые файлы. Будьте бдительны и всегда проверяйте содержимое перед загрузкой важных файлов."
+    },
+    "onboardingWarningPauseTitle": {
+      "message": "Сканирование можно временно приостановить"
+    },
+    "onboardingWarningPause": {
+      "message": "Вы можете приостановить сканирование в любой момент из popup. Файлы, загруженные во время паузы, не будут проверены."
+    },
+    "onboardingWarningUnderstood": {
+      "message": "Понятно ✓"
+    }
+  },
   "extensionDescription": {
     "message": "Автоматическое сканирование загруженных файлов через VirusTotal. Безопасно, с тёмной темой и строгой проверкой.",
     "description": "Описание расширения"
   },
-
-  "popupTitle": { "message": "Сканер VirusTotal" },
-  "btnPause": { "message": "Пауза" },
-  "btnResume": { "message": "Возобновить мониторинг" },
-  "btnClearHistory": { "message": "Очистить историю" },
-  "btnOptions": { "message": "Настройки" },
-  "statusPaused": { "message": "Мониторинг загрузок приостановлен" },
-  "sectionHistory": { "message": "История сканирований" },
-  "loading": { "message": "Загрузка..." },
-  "emptyStateTitle": { "message": "Нет сохранённых сканирований" },
-  "emptyStateSubtext": { "message": "Загруженные файлы будут сканироваться автоматически" },
-  "detailsEngines": { "message": "Подробности по антивирусным движкам" },
-  "tableEngine": { "message": "Движок" },
-  "tableResult": { "message": "Результат" },
-  "tableStatus": { "message": "Статус" },
-  "detections": { "message": "обнаружений" },
-  "confirmClearHistory": {
-    "message": "[ПРЕДУПРЕЖДЕНИЕ] Очистить историю сканирований?\n\nЭто действие необратимо."
+  "popupTitle": {
+    "message": "Сканер VirusTotal"
   },
-  "errorClearHistory": { "message": "[ОШИБКА] Ошибка при удалении истории." },
-  "errorLoadHistory": { "message": "[ОШИБКА] Ошибка при загрузке истории." },
-
-  "optionsTitle": { "message": "Сканер VirusTotal — Настройки" },
-  "optionsPageTitle": { "message": "Конфигурация расширения" },
-  "sectionAppearance": { "message": "Внешний вид" },
-  "darkMode": { "message": "Тёмный режим" },
-  "sectionApiKey": { "message": "API-ключ VirusTotal" },
-  "labelApiKey": { "message": "API-ключ (x-apikey)" },
-  "placeholderApiKey": { "message": "Вставь сюда свой API-ключ VirusTotal (64 шестнадцатеричных символа)" },
-  "hintApiKey": { "message": "Твой ключ шифруется (AES-256-GCM) и хранится локально в браузере." },
-  "btnSaveKey": { "message": "Сохранить ключ" },
-  "btnDeleteKey": { "message": "Удалить ключ" },
-  "btnValidating": { "message": "Проверка..." },
-  "infoHowToGetKey": { "message": "Как получить API-ключ?" },
-  "infoHowToGetKeyStep1": { "message": "Создай бесплатную учётную запись на" },
-  "infoHowToGetKeyStep2": { "message": "Перейди в свой профиль → API Key" },
-  "infoHowToGetKeyStep3": { "message": "Скопируй свой API-ключ (64 символа)" },
-  "infoHowToGetKeyStep4": { "message": "Вставь его в поле выше" },
-  "infoApiLimits": { "message": "Ограничения бесплатного API" },
-  "infoApiLimitsFree": { "message": "Бесплатный аккаунт" },
-  "infoApiLimitsRate": { "message": "4 запроса в минуту, 500 в день" },
-  "infoApiLimitsSize": { "message": "Максимальный размер" },
-  "infoApiLimitsSizeValue": { "message": "32 МБ на файл" },
-  "infoApiLimitsText": { "message": "Это расширение автоматически соблюдает эти лимиты. Для более активного использования смотри" },
-  "infoApiLimitsPaid": { "message": "платные планы" },
-  "infoSecurity": { "message": "Безопасность и конфиденциальность" },
-  "infoSecurityTitle": { "message": "Защита данных:" },
-  "infoSecurityPoint1": { "message": "Твой API-ключ шифруется локально (AES-256-GCM) и никогда не покидает браузер." },
-  "infoSecurityPoint2": { "message": "Все соединения используют HTTPS (TLS 1.3)." },
-  "infoSecurityPoint3": { "message": "Никакие данные не отправляются третьим сторонам (кроме VirusTotal)." },
-  "infoSecurityPoint4": { "message": "Исходный код открыт на" },
-  "infoSecurityPoint5": { "message": "Строгая проверка всех пользовательских данных." },
-  "infoSecurityWarning": { "message": "[ПРЕДУПРЕЖДЕНИЕ] Важно" },
-  "infoSecurityWarningText": { "message": "Загруженные файлы становятся общедоступными на VirusTotal. Не сканируй конфиденциальные файлы!" },
-  "errorApiKeyEmpty": { "message": "API-ключ не может быть пустым." },
-  "errorApiKeyInvalid": { "message": "Неверный формат ключа. Ключ VirusTotal должен содержать ровно 64 шестнадцатеричных символа (0–9, a–f)." },
-  "errorApiKeyUnauthorized": { "message": "Неверный или просроченный API-ключ. Проверь его на virustotal.com/gui/my-apikey." },
-  "errorApiKeyForbidden": { "message": "Доступ запрещён. Твой ключ может быть ограничен или заблокирован." },
-  "errorApiKeyTimeout": { "message": "Тайм-аут: не удалось проверить ключ (медленная сеть). Попробуй снова." },
-  "errorApiKeyNetwork": { "message": "Не удалось проверить ключ (ошибка сети). Он всё равно сохранён." },
-  "successApiKeySaved": { "message": "[УСПЕХ] API-ключ успешно сохранён и проверен!" },
-  "confirmDeleteKey": {
-    "message": "[ПРЕДУПРЕЖДЕНИЕ] ВНИМАНИЕ: удалить сохранённый API-ключ?\n\nЧтобы сканировать файлы, нужно будет ввести его снова.\n\nЭто действие необратимо."
+  "btnPause": {
+    "message": "Приостановить"
   },
-  "successApiKeyDeleted": { "message": "[УДАЛЕНО] Ключ успешно удалён." },
-  "placeholderApiKeyCurrent": { "message": "Текущий ключ" },
-  "placeholderApiKeySaved": { "message": "Сохранённый ключ" },
-
-  "notifNoApiKey": { "message": "Отсутствует API-ключ" },
-  "notifNoApiKeyMsg": { "message": "Настрой API-ключ VirusTotal в параметрах ." },
-  "notifScanStartTitle": { "message": "Сканирование начато" },
-  "notifScanStartMsg": { "message": "Загрузка на VirusTotal..." },
-  "notifFileTooLarge": { "message": "Файл слишком большой" },
-  "notifFileTooLargeMsg": { "message": "MB > 32 МБ (ограничение бесплатного API)" },
-  "notifFileEmpty": { "message": "Пустой файл" },
-  "notifFileEmptyMsg": { "message": "Загруженный файл пуст (0 байт)." },
-  "notifManualScan": { "message": "Необходимо ручное сканирование" },
-  "notifTimeout": { "message": "Тайм-аут" },
-  "notifTimeoutMsg": { "message": "Загрузка файла заняла слишком много времени." },
-  "notifFetchError": { "message": "Ошибка получения" },
-  "notifUploadError": { "message": "Ошибка загрузки" },
-  "notifVTError": { "message": "Ошибка VirusTotal" },
-  "notifVTErrorMsg": { "message": "Неожиданный ответ сервиса." },
-  "notifScanComplete": { "message": "Сканирование завершено" },
-  "notifScanCompleteMsg": { "message": "Результаты доступны во всплывающем окне." },
-  "notifScanPending": { "message": "Сканирование выполняется" },
-  "notifScanPendingMsg": { "message": "Анализ занимает больше времени, чем ожидалось. Проверь всплывающее окно." },
-  "notifReportError": { "message": "Ошибка отчёта" },
-  "notifFileSafe": { "message": "Безопасный файл" },
-  "notifFileSuspicious": { "message": "Подозрительный файл" },
-  "notifFileDangerous": { "message": "Опасный файл!" },
-  "notifError": { "message": "Ошибка" },
-  "notifScanSlow": { "message": "Идёт сканирование" },
-  "notifScanSlowMsg": { "message": "Анализ занимает больше времени, чем ожидалось. Проверь всплывающее окно." },
-  "notifRateLimitError": { "message": "Достигнут лимит API" },
-  "notifRateLimitMsg": { "message": "Превышен лимит API. Попробуй снова через несколько минут." },
-  "notifInvalidId": { "message": "Неверный ID анализа" },
-  "notifInvalidSha": { "message": "Неверный SHA256" },
-  "notifInvalidResponse": { "message": "Неверный ответ" },
-  "notifInvalidResponseMsg": { "message": "Неверный формат ответа VirusTotal" },
-  "notifReportNotFound": { "message": "Отчёт не найден" },
-  "notifReportNotFoundMsg": { "message": "Отчёт недоступен на VirusTotal" },
-  "notifNetworkError": { "message": "Ошибка сети" },
-  "notifNetworkErrorMsg": { "message": "Проблема с сетевым подключением" },
-  "notifUploadTimeout": { "message": "Тайм-аут загрузки" },
-  "notifUploadTimeoutMsg": { "message": "Загрузка заняла слишком много времени (> 2 мин)" },
-  "notifTooManyRetries": { "message": "Слишком много попыток" },
-  "notifTooManyRetriesMsg": { "message": "Невозможно получить отчёт после нескольких попыток" },
-  "notifFileTooLargeApi": { "message": "Файл слишком большой" },
-  "notifFileTooLargeApiMsg": { "message": "Превышает лимит API (32 МБ)" },
-  "notifPollingFailed": { "message": "Ошибка опроса" },
-  "notifPollingFailedMsg": { "message": "Невозможно получить результаты" },
-  "notifConsecutiveErrors": { "message": "Множественные ошибки" },
-  "notifConsecutiveErrorsMsg": { "message": "Слишком много последовательных ошибок" },
-  "notifRateLimiterError": { "message": "Ошибка ограничителя скорости" },
-  "notifParseError": { "message": "Ошибка парсинга" },
-  "notifParseErrorMsg": { "message": "Неверный ответ от VirusTotal" },
-  "notifSensitiveFile": { "message": "Обнаружен конфиденциальный файл" },
-  "notifSensitiveFileMsg": { "message": "Сканирование отменено для защиты данных" },
-  "statusSkippedSensitive": { "message": "Конфиденциальный файл - Сканирование отменено" },
-  "statusCancelled": { "message": "СКАНИРОВАНИЕ ОТМЕНЕНО" },
-
-  "sectionPrivacy": {
-    "message": "Конфиденциальность"
+  "btnResume": {
+    "message": "Возобновить наблюдение"
   },
-  "lookupOnlyLabel": {
-    "message": "Режим только проверки — никогда не отправлять файлы"
+  "btnResumeShort": {
+    "message": "Возобновить"
   },
-  "lookupOnlyHint": {
-    "message": "Каждая загрузка проверяется в VirusTotal по хэшу SHA-256, сам файл никогда не отправляется. Неизвестные файлы просто помечаются."
+  "btnOptions": {
+    "message": "Настройки"
   },
-  "notifLookupOnlySkip": {
-    "message": "Неизвестный файл — не отправлен"
+  "btnClearHistory": {
+    "message": "Очистить историю"
   },
-  "notifLookupOnlySkipMsg": {
-    "message": "Неизвестен VirusTotal. Режим только проверки заблокировал отправку."
+  "btnClear": {
+    "message": "Очистить"
   },
-  "notifTooLargeUnknown": {
-    "message": "Слишком большой для отправки"
+  "btnCancel": {
+    "message": "Отмена"
   },
-  "notifTooLargeUnknownMsg": {
-    "message": "Неизвестен VirusTotal и превышает лимит API в 32 МБ."
+  "btnShowDetail": {
+    "message": "Подробнее"
   },
-  "statusNotUploaded": {
+  "btnAddKey": {
+    "message": "Добавить ключ"
+  },
+  "confirmClearTitle": {
+    "message": "Очистить историю?"
+  },
+  "confirmClearText": {
+    "message": "Показанные здесь результаты будут удалены навсегда."
+  },
+  "stateKeyTitle": {
+    "message": "Нет API-ключа"
+  },
+  "stateKeyText": {
+    "message": "Без него нельзя проверить ни один файл."
+  },
+  "stateDangerTitle": {
+    "message": "Не открывай"
+  },
+  "stateSuspectTitle": {
+    "message": "Проверь перед открытием"
+  },
+  "statePauseTitle": {
+    "message": "Наблюдение на паузе"
+  },
+  "statePauseText": {
+    "message": "Файлы, загруженные сейчас, не будут проверены."
+  },
+  "stateScanTitle": {
+    "message": "Идёт проверка"
+  },
+  "stateScanText": {
+    "message": "Результат появится здесь."
+  },
+  "stateScanMany": {
+    "message": "Файлов в ожидании результата: $1."
+  },
+  "stateFailedTitle": {
+    "message": "Файл не проверен"
+  },
+  "stateNotSentTitle": {
+    "message": "Файл не отправлен"
+  },
+  "stateEmptyTitle": {
+    "message": "Готов к работе"
+  },
+  "stateEmptyText": {
+    "message": "Следующий загруженный файл будет проверен автоматически."
+  },
+  "stateOkTitle": {
+    "message": "Всё спокойно"
+  },
+  "stateOkText": {
+    "message": "Последний проверенный файл: ни один антивирус не сработал."
+  },
+  "verdictDanger": {
+    "message": "Опасный"
+  },
+  "verdictSuspect": {
+    "message": "Подозрительный"
+  },
+  "verdictClean": {
+    "message": "Ничего не найдено"
+  },
+  "verdictNotSent": {
     "message": "Не отправлен"
   },
-  "statusSkippedLookupOnly": {
-    "message": "Неизвестный — не отправлен"
+  "verdictNotChecked": {
+    "message": "Не проверен"
   },
-  "statusSkippedTooLarge": {
-    "message": "Слишком большой — не отправлен"
+  "detectionCount": {
+    "message": "Сработало антивирусов: $1 из $2."
+  },
+  "reasonSensitive": {
+    "message": "личное имя файла"
+  },
+  "reasonSensitiveHelp": {
+    "message": "Имя похоже на личный документ. Файл не отправлен в VirusTotal."
+  },
+  "reasonSensitiveWord": {
+    "message": "Распознано в имени: «$1»."
+  },
+  "reasonUnknown": {
+    "message": "неизвестен"
+  },
+  "reasonUnknownHelp": {
+    "message": "VirusTotal не знает этот файл, а неизвестные файлы решено никогда не отправлять."
+  },
+  "reasonTooLarge": {
+    "message": "слишком большой"
+  },
+  "reasonTooLargeHelp": {
+    "message": "Файл больше предела загрузки VirusTotal, это 32 МБ."
+  },
+  "causeSource": {
+    "message": "источник недоступен"
+  },
+  "causeSourceHelp": {
+    "message": "Исходный сайт не дал расширению прочитать этот файл. Его можно проверить вручную на virustotal.com."
+  },
+  "causeNetwork": {
+    "message": "нет соединения"
+  },
+  "causeNetworkHelp": {
+    "message": "Соединение с VirusTotal потеряно. Загрузи файл ещё раз, чтобы повторить проверку."
+  },
+  "causeTimeout": {
+    "message": "время истекло"
+  },
+  "causeTimeoutHelp": {
+    "message": "Ответ шёл слишком долго. Загрузи файл ещё раз, чтобы повторить проверку."
+  },
+  "causeAuth": {
+    "message": "ключ отклонён"
+  },
+  "causeAuthHelp": {
+    "message": "VirusTotal отклонил API-ключ. Проверь его в настройках."
+  },
+  "causeQuota": {
+    "message": "лимит исчерпан"
+  },
+  "causeQuotaHelp": {
+    "message": "Лимит аккаунта VirusTotal исчерпан. Загрузи файл ещё раз позже."
+  },
+  "causeEmpty": {
+    "message": "пустой файл"
+  },
+  "causeEmptyHelp": {
+    "message": "Файл пуст, проверять нечего."
+  },
+  "causeInterrupted": {
+    "message": "проверка прервана"
+  },
+  "causeInterruptedHelp": {
+    "message": "Firefox прервал проверку до её завершения. Загрузи файл ещё раз, чтобы повторить её."
+  },
+  "causeServer": {
+    "message": "ошибка VirusTotal"
+  },
+  "causeServerHelp": {
+    "message": "VirusTotal ответил ошибкой. Загрузи файл ещё раз позже."
+  },
+  "causeNoResult": {
+    "message": "нет результата"
+  },
+  "causeNoResultHelp": {
+    "message": "VirusTotal не дал результата для этого файла. Загрузи его ещё раз позже."
   },
   "linkReport": {
-    "message": "Отчёт VirusTotal"
+    "message": "Открыть отчёт VirusTotal"
+  },
+  "historyEmpty": {
+    "message": "Проверенных файлов пока нет."
+  },
+  "errorLoad": {
+    "message": "Не удаётся прочитать данные расширения."
+  },
+  "errorSave": {
+    "message": "Не удалось сохранить. Попробуй ещё раз."
+  },
+  "notifSlow": {
+    "message": "VirusTotal отвечает дольше обычного. Результат придёт позже."
+  },
+  "optionsTitle": {
+    "message": "Настройки Сканера VirusTotal"
+  },
+  "optReadyTitle": {
+    "message": "Всё готово"
+  },
+  "optReadyText": {
+    "message": "Загрузки под наблюдением."
+  },
+  "sectionApiKey": {
+    "message": "API-ключ VirusTotal"
+  },
+  "keySaved": {
+    "message": "Ключ сохранён, он заканчивается на $1. Он зашифрован и остаётся на этом компьютере."
+  },
+  "keyStep1": {
+    "message": "Создай бесплатный аккаунт VirusTotal"
+  },
+  "keyStep2": {
+    "message": "Скопируй ключ со страницы «API Key»"
+  },
+  "keyStep3": {
+    "message": "Вставь его сюда, в нём 64 символа"
+  },
+  "keyVerified": {
+    "message": "Ключ проверен и сохранён."
+  },
+  "keyUnverified": {
+    "message": "VirusTotal пока не смог подтвердить ключ. Он всё равно сохранён."
+  },
+  "keyDeleted": {
+    "message": "Ключ удалён."
+  },
+  "btnSaveKey": {
+    "message": "Сохранить ключ"
+  },
+  "btnValidating": {
+    "message": "Проверка…"
+  },
+  "btnReplaceKey": {
+    "message": "Заменить ключ"
+  },
+  "btnDeleteKey": {
+    "message": "Удалить ключ"
+  },
+  "btnDelete": {
+    "message": "Удалить"
+  },
+  "confirmDeleteTitle": {
+    "message": "Удалить ключ?"
+  },
+  "confirmDeleteText": {
+    "message": "Файлы не будут проверяться, пока ты не добавишь новый."
+  },
+  "errorApiKeyEmpty": {
+    "message": "Вставь ключ в поле."
+  },
+  "errorApiKeyInvalid": {
+    "message": "Неверный формат ключа: нужно ровно 64 символа, цифры и буквы от a до f."
+  },
+  "errorApiKeyUnauthorized": {
+    "message": "VirusTotal не узнаёт этот ключ. Скопируй его ещё раз из аккаунта."
+  },
+  "errorApiKeyForbidden": {
+    "message": "VirusTotal отказывает этому ключу в доступе. Возможно, он заблокирован или ограничен."
+  },
+  "errorApiKeyTimeout": {
+    "message": "VirusTotal слишком долго не отвечает. Попробуй ещё раз чуть позже."
+  },
+  "sectionUnknown": {
+    "message": "Файлы, которых VirusTotal не знает"
+  },
+  "sendLabel": {
+    "message": "Отправлять на анализ"
+  },
+  "sendHelp": {
+    "message": "Ты получишь результат, но файл станет общедоступным на VirusTotal."
+  },
+  "neverLabel": {
+    "message": "Никогда не отправлять"
+  },
+  "neverHelp": {
+    "message": "Проверяется только отпечаток. Ты узнаешь, что файл неизвестен, но результата не будет."
+  },
+  "filterNote": {
+    "message": "В обоих случаях имя, похожее на личный документ, блокирует отправку. Фильтр может что-то пропустить."
+  },
+  "sectionTheme": {
+    "message": "Тема"
+  },
+  "themeLight": {
+    "message": "Светлая"
+  },
+  "themeLightHelp": {
+    "message": "Оранжевый и белый"
+  },
+  "themeDark": {
+    "message": "Тёмная"
+  },
+  "themeDarkHelp": {
+    "message": "Оранжевый и чёрный"
+  },
+  "limitsTitle": {
+    "message": "Бесплатный аккаунт VirusTotal"
+  },
+  "limitsMinute": {
+    "message": "Запросов в минуту"
+  },
+  "limitsDay": {
+    "message": "Запросов в день"
+  },
+  "limitsUpload": {
+    "message": "Размер отправки"
+  },
+  "limitsUploadValue": {
+    "message": "32 МБ"
+  },
+  "limitsPaid": {
+    "message": "Платные тарифы"
+  },
+  "dataTitle": {
+    "message": "Твои данные"
+  },
+  "dataText": {
+    "message": "Расширение отправляет данные только в VirusTotal, без статистики и слежки."
+  },
+  "dataSource": {
+    "message": "Исходный код"
+  },
+  "guideStep": {
+    "message": "Шаг $1 из $2"
+  },
+  "guideSkip": {
+    "message": "Пропустить"
+  },
+  "guideNext": {
+    "message": "Далее"
+  },
+  "guideBack": {
+    "message": "Назад"
+  },
+  "guideFinish": {
+    "message": "Готово"
+  },
+  "guideCheckKey": {
+    "message": "Проверить ключ"
+  },
+  "guideKeyNote": {
+    "message": "Он будет зашифрован и останется на этом компьютере."
+  },
+  "guideChoose": {
+    "message": "Выбери один из двух вариантов."
+  },
+  "guide1Title": {
+    "message": "Сначала добавь ключ VirusTotal"
+  },
+  "guide1Text": {
+    "message": "С этим бесплатным ключом файлы проверяют более 70 антивирусов."
+  },
+  "guide2Title": {
+    "message": "Что делать с неизвестными файлами?"
+  },
+  "guide2Text": {
+    "message": "Если VirusTotal уже знает файл, ничего не отправляется. Об остальных решаешь ты."
+  },
+  "guide3Title": {
+    "message": "Всё готово"
+  },
+  "guide3Text": {
+    "message": "Следующая загрузка будет проверена автоматически. Нажми на значок стража на панели Firefox, чтобы увидеть результаты или поставить наблюдение на паузу."
   }
 }

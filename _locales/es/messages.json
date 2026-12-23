@@ -1,235 +1,424 @@
 {
   "extensionName": {
     "message": "Escáner de archivos VirusTotal",
-    "description": "Nombre de la extensión"
-    ,
-  
-  "onboardingDarkModeTitle": { "message": "Elige tu tema" },
-  "onboardingDarkModeText": { "message": "Activa el modo oscuro para una mejor experiencia nocturna, o mantén el tema claro." },
-  "onboardingApiKeyTitle": { "message": "Configura tu clave API" },
-  "onboardingApiKeyText": { "message": "Para escanear archivos, necesitas una clave API gratuita de VirusTotal. ¡Ingrésala aquí!" },
-  "onboardingHowToTitle": { "message": "¿Cómo obtener una clave?" },
-  "onboardingHowToText": { "message": "¿Aún no tienes una clave? Sigue estos pasos para obtener una gratis en VirusTotal." },
-  "onboardingNext": { "message": "Siguiente →" },
-  "onboardingBack": { "message": "← Atrás" },
-  "onboardingFinish": { "message": "Terminar ✓" },
-  "onboardingSkip": { "message": "Saltar guía ✕" },
-  "onboardingWarningTitle": { "message": "⚠ Aviso importante" },
-  "onboardingWarningPublicTitle": { "message": "Archivos se vuelven públicos" },
-  "onboardingWarningPublic": { "message": "Cualquier archivo subido a VirusTotal se vuelve público y accesible para todos. Nunca escanees documentos confidenciales, personales o profesionales sensibles." },
-  "onboardingWarningFilterTitle": { "message": "Filtro no 100% fiable" },
-  "onboardingWarningFilter": { "message": "La detección automática de archivos sensibles puede omitir algunos archivos. Mantente alerta y verifica siempre el contenido antes de descargar archivos importantes." },
-  "onboardingWarningPauseTitle": { "message": "Escaneo pausable temporalmente" },
-  "onboardingWarningPause": { "message": "Puedes pausar el escaneo en cualquier momento desde el popup. Los archivos descargados durante la pausa no serán analizados." },
-  "onboardingWarningUnderstood": { "message": "Entendido ✓" }
-},
+    "description": "Nombre de la extensión",
+    "onboardingDarkModeTitle": {
+      "message": "Elige tu tema"
+    },
+    "onboardingDarkModeText": {
+      "message": "Activa el modo oscuro para una mejor experiencia nocturna, o mantén el tema claro."
+    },
+    "onboardingApiKeyTitle": {
+      "message": "Configura tu clave API"
+    },
+    "onboardingApiKeyText": {
+      "message": "Para escanear archivos, necesitas una clave API gratuita de VirusTotal. ¡Ingrésala aquí!"
+    },
+    "onboardingHowToTitle": {
+      "message": "¿Cómo obtener una clave?"
+    },
+    "onboardingHowToText": {
+      "message": "¿Aún no tienes una clave? Sigue estos pasos para obtener una gratis en VirusTotal."
+    },
+    "onboardingNext": {
+      "message": "Siguiente →"
+    },
+    "onboardingBack": {
+      "message": "← Atrás"
+    },
+    "onboardingFinish": {
+      "message": "Terminar ✓"
+    },
+    "onboardingSkip": {
+      "message": "Saltar guía ✕"
+    },
+    "onboardingWarningTitle": {
+      "message": "⚠ Aviso importante"
+    },
+    "onboardingWarningPublicTitle": {
+      "message": "Archivos se vuelven públicos"
+    },
+    "onboardingWarningPublic": {
+      "message": "Cualquier archivo subido a VirusTotal se vuelve público y accesible para todos. Nunca escanees documentos confidenciales, personales o profesionales sensibles."
+    },
+    "onboardingWarningFilterTitle": {
+      "message": "Filtro no 100% fiable"
+    },
+    "onboardingWarningFilter": {
+      "message": "La detección automática de archivos sensibles puede omitir algunos archivos. Mantente alerta y verifica siempre el contenido antes de descargar archivos importantes."
+    },
+    "onboardingWarningPauseTitle": {
+      "message": "Escaneo pausable temporalmente"
+    },
+    "onboardingWarningPause": {
+      "message": "Puedes pausar el escaneo en cualquier momento desde el popup. Los archivos descargados durante la pausa no serán analizados."
+    },
+    "onboardingWarningUnderstood": {
+      "message": "Entendido ✓"
+    }
+  },
   "extensionDescription": {
     "message": "Escanea automáticamente los archivos descargados usando VirusTotal. Seguro, con modo oscuro y validación estricta.",
     "description": "Descripción de la extensión"
   },
-
-  "popupTitle": { "message": "Escáner VirusTotal" },
-  "btnPause": { "message": "Pausar" },
-  "btnResume": { "message": "Reanudar monitoreo" },
-  "btnClearHistory": { "message": "Borrar historial" },
-  "btnOptions": { "message": "Opciones" },
-  "statusPaused": { "message": "Monitoreo de descargas en pausa" },
-  "sectionHistory": { "message": "Historial de análisis" },
-  "loading": { "message": "Cargando..." },
-  "emptyStateTitle": { "message": "No hay análisis registrados" },
-  "emptyStateSubtext": { "message": "Los archivos descargados se analizarán automáticamente" },
-  "detailsEngines": { "message": "Detalles por motor antivirus" },
-  "tableEngine": { "message": "Motor" },
-  "tableResult": { "message": "Resultado" },
-  "tableStatus": { "message": "Estado" },
-  "detections": { "message": "detecciones" },
-  "confirmClearHistory": {
-    "message": "[ADVERTENCIA] ¿Borrar el historial de análisis?\n\nEsta acción no se puede deshacer."
+  "popupTitle": {
+    "message": "Escáner VirusTotal"
   },
-  "errorClearHistory": { "message": "[ERROR] Error al borrar el historial." },
-  "errorLoadHistory": { "message": "[ERROR] Error al cargar el historial." },
-
-  "optionsTitle": { "message": "Escáner VirusTotal — Opciones" },
-  "optionsPageTitle": { "message": "Configuración de la extensión" },
-  "sectionAppearance": { "message": "Apariencia" },
-  "darkMode": { "message": "Modo oscuro" },
-  "sectionApiKey": { "message": "Clave API de VirusTotal" },
-  "labelApiKey": { "message": "Clave API (x-apikey)" },
-  "placeholderApiKey": { "message": "Pega aquí tu clave API de VirusTotal (64 caracteres hexadecimales)" },
-  "hintApiKey": { "message": "Tu clave se cifra (AES-256-GCM) y se guarda localmente en el navegador." },
-  "btnSaveKey": { "message": "Guardar clave" },
-  "btnDeleteKey": { "message": "Eliminar clave" },
-  "btnValidating": { "message": "Validando..." },
-  "infoHowToGetKey": { "message": "¿Cómo obtener una clave API?" },
-  "infoHowToGetKeyStep1": { "message": "Crea una cuenta gratuita en" },
-  "infoHowToGetKeyStep2": { "message": "Ve a tu perfil → API Key" },
-  "infoHowToGetKeyStep3": { "message": "Copia tu clave API (64 caracteres)" },
-  "infoHowToGetKeyStep4": { "message": "Pégala en el campo de arriba" },
-  "infoApiLimits": { "message": "Límites de la API gratuita" },
-  "infoApiLimitsFree": { "message": "Cuenta gratuita" },
-  "infoApiLimitsRate": { "message": "4 solicitudes por minuto, 500 por día" },
-  "infoApiLimitsSize": { "message": "Tamaño máximo" },
-  "infoApiLimitsSizeValue": { "message": "32 MB por archivo" },
-  "infoApiLimitsText": { "message": "Esta extensión respeta automáticamente estos límites. Para un uso intensivo, revisa los" },
-  "infoApiLimitsPaid": { "message": "planes de pago" },
-  "infoSecurity": { "message": "Seguridad y privacidad" },
-  "infoSecurityTitle": { "message": "Protección de datos:" },
-  "infoSecurityPoint1": { "message": "Tu clave API se cifra localmente (AES-256-GCM) y nunca sale de tu navegador." },
-  "infoSecurityPoint2": { "message": "Todas las comunicaciones usan HTTPS (TLS 1.3)." },
-  "infoSecurityPoint3": { "message": "No se envían datos a terceros (excepto VirusTotal)." },
-  "infoSecurityPoint4": { "message": "El código fuente es público en" },
-  "infoSecurityPoint5": { "message": "Validación estricta de todas las entradas del usuario." },
-  "infoSecurityWarning": { "message": "[ADVERTENCIA] Importante" },
-  "infoSecurityWarningText": { "message": "Los archivos cargados se vuelven públicos en VirusTotal. ¡No analices archivos confidenciales!" },
-  "errorApiKeyEmpty": { "message": "La clave API no puede estar vacía." },
-  "errorApiKeyInvalid": { "message": "Formato no válido. La clave de VirusTotal debe tener exactamente 64 caracteres hexadecimales (0-9, a-f)." },
-  "errorApiKeyUnauthorized": { "message": "Clave API no válida o caducada. Verifícala en virustotal.com/gui/my-apikey." },
-  "errorApiKeyForbidden": { "message": "Acceso denegado. Tu clave API puede estar limitada o bloqueada." },
-  "errorApiKeyTimeout": { "message": "Tiempo de espera agotado: no se pudo validar la clave (conexión lenta). Intenta de nuevo." },
-  "errorApiKeyNetwork": { "message": "No se pudo validar la clave (error de red). Se ha guardado de todas formas." },
-  "successApiKeySaved": { "message": "[ÉXITO] ¡Clave API guardada y validada correctamente!" },
-  "confirmDeleteKey": {
-    "message": "[ADVERTENCIA] ATENCIÓN: ¿Eliminar la clave API guardada?\n\nTendrás que volver a introducirla para analizar archivos.\n\nEsta acción no se puede deshacer."
+  "btnPause": {
+    "message": "Pausar"
   },
-  "successApiKeyDeleted": { "message": "[ELIMINADO] Clave eliminada correctamente." },
-  "placeholderApiKeyCurrent": { "message": "Clave actual" },
-  "placeholderApiKeySaved": { "message": "Clave guardada" },
-
-  "notifNoApiKey": { "message": "Falta la clave API" },
-  "notifNoApiKeyMsg": { "message": "Configura tu clave de VirusTotal en las opciones ." },
-  "notifScanStartTitle": { "message": "Análisis iniciado" },
-  "notifScanStartMsg": { "message": "Subiendo a VirusTotal..." },
-  "notifFileTooLarge": { "message": "Archivo demasiado grande" },
-  "notifFileTooLargeMsg": { "message": "MB > 32 MB (límite de la API gratuita)" },
-  "notifFileEmpty": { "message": "Archivo vacío" },
-  "notifFileEmptyMsg": { "message": "El archivo descargado está vacío (0 bytes)." },
-  "notifManualScan": { "message": "Análisis manual solicitado" },
-  "notifTimeout": { "message": "Tiempo de espera agotado" },
-  "notifTimeoutMsg": { "message": "La carga del archivo tomó demasiado tiempo." },
-  "notifFetchError": { "message": "Error al obtener" },
-  "notifUploadError": { "message": "Error al subir" },
-  "notifVTError": { "message": "Error de VirusTotal" },
-  "notifVTErrorMsg": { "message": "Respuesta inesperada del servicio." },
-  "notifScanComplete": { "message": "Análisis completado" },
-  "notifScanCompleteMsg": { "message": "Resultados disponibles en el popup." },
-  "notifScanPending": { "message": "Análisis en progreso" },
-  "notifScanPendingMsg": { "message": "El análisis está tardando más de lo esperado. Consulta el popup." },
-  "notifReportError": { "message": "Error en el informe" },
-  "notifFileSafe": { "message": "Archivo seguro" },
-  "notifFileSuspicious": { "message": "Archivo sospechoso" },
-  "notifFileDangerous": { "message": "¡Archivo peligroso!" },
-  "notifError": { "message": "Error" },
-  "notifScanSlow": {
+  "btnResume": {
+    "message": "Reanudar la vigilancia"
+  },
+  "btnResumeShort": {
+    "message": "Reanudar"
+  },
+  "btnOptions": {
+    "message": "Opciones"
+  },
+  "btnClearHistory": {
+    "message": "Vaciar el historial"
+  },
+  "btnClear": {
+    "message": "Vaciar"
+  },
+  "btnCancel": {
+    "message": "Cancelar"
+  },
+  "btnShowDetail": {
+    "message": "Ver el detalle"
+  },
+  "btnAddKey": {
+    "message": "Añadir mi clave"
+  },
+  "confirmClearTitle": {
+    "message": "¿Vaciar el historial?"
+  },
+  "confirmClearText": {
+    "message": "Los resultados que ves aquí se borrarán definitivamente."
+  },
+  "stateKeyTitle": {
+    "message": "Falta tu clave API"
+  },
+  "stateKeyText": {
+    "message": "Sin ella no se puede analizar ningún archivo."
+  },
+  "stateDangerTitle": {
+    "message": "No lo abras"
+  },
+  "stateSuspectTitle": {
+    "message": "Compruébalo antes de abrirlo"
+  },
+  "statePauseTitle": {
+    "message": "Vigilancia en pausa"
+  },
+  "statePauseText": {
+    "message": "Los archivos que descargues ahora no se analizarán."
+  },
+  "stateScanTitle": {
     "message": "Análisis en curso"
   },
-  "notifScanSlowMsg": {
-    "message": "El análisis está tardando más de lo esperado. Consulta el popup."
+  "stateScanText": {
+    "message": "El veredicto aparecerá aquí."
   },
-  "notifRateLimitError": {
-    "message": "Límite de API alcanzado"
+  "stateScanMany": {
+    "message": "Archivos a la espera de un veredicto: $1."
   },
-  "notifRateLimitMsg": {
-    "message": "Límite de API excedido. Intenta de nuevo en unos minutos."
+  "stateFailedTitle": {
+    "message": "Archivo sin comprobar"
   },
-  "notifInvalidId": {
-    "message": "ID de análisis inválido"
+  "stateNotSentTitle": {
+    "message": "Archivo no enviado"
   },
-  "notifInvalidSha": {
-    "message": "SHA256 inválido"
+  "stateEmptyTitle": {
+    "message": "Listo para vigilar"
   },
-  "notifInvalidResponse": {
-    "message": "Respuesta inválida"
+  "stateEmptyText": {
+    "message": "El próximo archivo que descargues se comprobará automáticamente."
   },
-  "notifInvalidResponseMsg": {
-    "message": "Formato de respuesta VirusTotal inválido"
+  "stateOkTitle": {
+    "message": "Sin novedades"
   },
-  "notifReportNotFound": {
-    "message": "Informe no encontrado"
+  "stateOkText": {
+    "message": "Último archivo comprobado: ningún antivirus lo señala."
   },
-  "notifReportNotFoundMsg": {
-    "message": "Informe no disponible en VirusTotal"
+  "verdictDanger": {
+    "message": "Peligroso"
   },
-  "notifNetworkError": {
-    "message": "Error de red"
+  "verdictSuspect": {
+    "message": "Sospechoso"
   },
-  "notifNetworkErrorMsg": {
-    "message": "Problema de conexión de red"
+  "verdictClean": {
+    "message": "Nada detectado"
   },
-  "notifUploadTimeout": {
-    "message": "Timeout de carga"
+  "verdictNotSent": {
+    "message": "No enviado"
   },
-  "notifUploadTimeoutMsg": {
-    "message": "La carga tardó demasiado (> 2 min)"
+  "verdictNotChecked": {
+    "message": "Sin comprobar"
   },
-  "notifTooManyRetries": {
-    "message": "Demasiados intentos"
+  "detectionCount": {
+    "message": "Antivirus que lo señalan: $1 de $2."
   },
-  "notifTooManyRetriesMsg": {
-    "message": "No se pudo recuperar el informe después de varios intentos"
+  "reasonSensitive": {
+    "message": "nombre sensible"
   },
-  "notifFileTooLargeApi": {
-    "message": "[ERROR] Archivo demasiado grande"
+  "reasonSensitiveHelp": {
+    "message": "Su nombre sugiere un documento personal. No se ha enviado a VirusTotal."
   },
-  "notifFileTooLargeApiMsg": {
-    "message": "Excede el límite de la API (32 MB)"
+  "reasonSensitiveWord": {
+    "message": "Reconocido en el nombre: «$1»."
   },
-  "notifPollingFailed": {
-    "message": "Polling fallido"
+  "reasonUnknown": {
+    "message": "desconocido"
   },
-  "notifPollingFailedMsg": {
-    "message": "No se pudieron recuperar los resultados"
+  "reasonUnknownHelp": {
+    "message": "VirusTotal no conoce este archivo, y elegiste no enviar nunca los archivos desconocidos."
   },
-  "notifConsecutiveErrors": {
-    "message": "Múltiples errores"
+  "reasonTooLarge": {
+    "message": "demasiado grande"
   },
-  "notifConsecutiveErrorsMsg": {
-    "message": "Demasiados errores consecutivos"
+  "reasonTooLargeHelp": {
+    "message": "Este archivo supera el límite de envío de VirusTotal, que es de 32 MB."
   },
-  "notifRateLimiterError": {
-    "message": "Error de limitador de tasa"
+  "causeSource": {
+    "message": "origen inaccesible"
   },
-  "notifParseError": {
-    "message": "Error de análisis"
+  "causeSourceHelp": {
+    "message": "El sitio de origen no permitió que la extensión leyera este archivo. Puedes analizarlo tú mismo en virustotal.com."
   },
-  "notifParseErrorMsg": {
-    "message": "Respuesta inválida de VirusTotal"
+  "causeNetwork": {
+    "message": "conexión perdida"
   },
-  "notifSensitiveFile": { "message": "Archivo sensible detectado" },
-  "notifSensitiveFileMsg": { "message": "Escaneo cancelado por protección de datos" },
-  "statusSkippedSensitive": { "message": "Archivo sensible - Escáner cancelado" },
-  "statusCancelled": { "message": "ESCÁNER CANCELADO" },
-
-  "sectionPrivacy": {
-    "message": "Privacidad"
+  "causeNetworkHelp": {
+    "message": "Se perdió la conexión con VirusTotal. Descarga el archivo de nuevo para repetir la comprobación."
   },
-  "lookupOnlyLabel": {
-    "message": "Modo solo verificación — nunca subir archivos"
+  "causeTimeout": {
+    "message": "tiempo agotado"
   },
-  "lookupOnlyHint": {
-    "message": "Cada descarga se comprueba en VirusTotal mediante su hash SHA-256, sin subir nunca el archivo. Los archivos desconocidos simplemente se señalan."
+  "causeTimeoutHelp": {
+    "message": "La respuesta tardó demasiado. Descarga el archivo de nuevo para repetir la comprobación."
   },
-  "notifLookupOnlySkip": {
-    "message": "Archivo desconocido — no subido"
+  "causeAuth": {
+    "message": "clave rechazada"
   },
-  "notifLookupOnlySkipMsg": {
-    "message": "Desconocido para VirusTotal. El modo solo verificación impidió la subida."
+  "causeAuthHelp": {
+    "message": "VirusTotal rechazó tu clave API. Revísala en las opciones."
   },
-  "notifTooLargeUnknown": {
-    "message": "Demasiado grande para subir"
+  "causeQuota": {
+    "message": "límite alcanzado"
   },
-  "notifTooLargeUnknownMsg": {
-    "message": "Desconocido para VirusTotal y por encima del límite de 32 MB de la API."
+  "causeQuotaHelp": {
+    "message": "Tu cuenta de VirusTotal ha alcanzado su límite. Descarga el archivo de nuevo más tarde."
   },
-  "statusNotUploaded": {
-    "message": "No subido"
+  "causeEmpty": {
+    "message": "archivo vacío"
   },
-  "statusSkippedLookupOnly": {
-    "message": "Desconocido — no subido"
+  "causeEmptyHelp": {
+    "message": "Este archivo está vacío, no hay nada que comprobar."
   },
-  "statusSkippedTooLarge": {
-    "message": "Demasiado grande — no subido"
+  "causeInterrupted": {
+    "message": "análisis interrumpido"
+  },
+  "causeInterruptedHelp": {
+    "message": "Firefox interrumpió el análisis antes de terminar. Descarga el archivo de nuevo para repetirlo."
+  },
+  "causeServer": {
+    "message": "error de VirusTotal"
+  },
+  "causeServerHelp": {
+    "message": "VirusTotal respondió con un error. Descarga el archivo de nuevo más tarde."
+  },
+  "causeNoResult": {
+    "message": "sin resultado"
+  },
+  "causeNoResultHelp": {
+    "message": "VirusTotal no dio ningún resultado para este archivo. Descárgalo de nuevo más tarde."
   },
   "linkReport": {
-    "message": "Informe de VirusTotal"
+    "message": "Abrir el informe de VirusTotal"
+  },
+  "historyEmpty": {
+    "message": "Todavía no hay archivos comprobados."
+  },
+  "errorLoad": {
+    "message": "No se pueden leer los datos de la extensión."
+  },
+  "errorSave": {
+    "message": "No se pudo guardar. Inténtalo de nuevo."
+  },
+  "notifSlow": {
+    "message": "VirusTotal tarda más de lo previsto. El veredicto llegará más tarde."
+  },
+  "optionsTitle": {
+    "message": "Opciones del Escáner VirusTotal"
+  },
+  "optReadyTitle": {
+    "message": "Todo listo"
+  },
+  "optReadyText": {
+    "message": "Tus descargas están vigiladas."
+  },
+  "sectionApiKey": {
+    "message": "Clave API de VirusTotal"
+  },
+  "keySaved": {
+    "message": "Clave guardada, termina en $1. Está cifrada y se queda en este ordenador."
+  },
+  "keyStep1": {
+    "message": "Crea una cuenta gratuita en VirusTotal"
+  },
+  "keyStep2": {
+    "message": "Copia tu clave desde la página «API Key»"
+  },
+  "keyStep3": {
+    "message": "Pégala aquí, tiene 64 caracteres"
+  },
+  "keyVerified": {
+    "message": "Clave comprobada y guardada."
+  },
+  "keyUnverified": {
+    "message": "VirusTotal no pudo confirmar tu clave por ahora. Se ha guardado de todos modos."
+  },
+  "keyDeleted": {
+    "message": "Clave eliminada."
+  },
+  "btnSaveKey": {
+    "message": "Guardar la clave"
+  },
+  "btnValidating": {
+    "message": "Comprobando…"
+  },
+  "btnReplaceKey": {
+    "message": "Cambiar la clave"
+  },
+  "btnDeleteKey": {
+    "message": "Eliminar la clave"
+  },
+  "btnDelete": {
+    "message": "Eliminar"
+  },
+  "confirmDeleteTitle": {
+    "message": "¿Eliminar la clave?"
+  },
+  "confirmDeleteText": {
+    "message": "No se analizará ningún archivo hasta que añadas otra."
+  },
+  "errorApiKeyEmpty": {
+    "message": "Pega tu clave en el campo."
+  },
+  "errorApiKeyInvalid": {
+    "message": "Esta clave no tiene el formato correcto: hacen falta exactamente 64 caracteres, cifras y letras de la a a la f."
+  },
+  "errorApiKeyUnauthorized": {
+    "message": "VirusTotal no reconoce esta clave. Cópiala de nuevo desde tu cuenta."
+  },
+  "errorApiKeyForbidden": {
+    "message": "VirusTotal deniega el acceso a esta clave. Puede que esté bloqueada o restringida."
+  },
+  "errorApiKeyTimeout": {
+    "message": "VirusTotal tarda demasiado en responder. Inténtalo de nuevo en un momento."
+  },
+  "sectionUnknown": {
+    "message": "Archivos que VirusTotal no conoce"
+  },
+  "sendLabel": {
+    "message": "Enviarlos para analizarlos"
+  },
+  "sendHelp": {
+    "message": "Obtienes un veredicto, pero el archivo pasa a ser público en VirusTotal."
+  },
+  "neverLabel": {
+    "message": "No enviarlos nunca"
+  },
+  "neverHelp": {
+    "message": "Solo se comprueba su huella. Sabes que un archivo es desconocido, pero no hay veredicto."
+  },
+  "filterNote": {
+    "message": "En ambos casos, un nombre que sugiere un documento personal bloquea el envío. Este filtro puede dejar pasar alguno."
+  },
+  "sectionTheme": {
+    "message": "Tema"
+  },
+  "themeLight": {
+    "message": "Claro"
+  },
+  "themeLightHelp": {
+    "message": "Naranja y blanco"
+  },
+  "themeDark": {
+    "message": "Oscuro"
+  },
+  "themeDarkHelp": {
+    "message": "Naranja y negro"
+  },
+  "limitsTitle": {
+    "message": "Cuenta gratuita de VirusTotal"
+  },
+  "limitsMinute": {
+    "message": "Solicitudes por minuto"
+  },
+  "limitsDay": {
+    "message": "Solicitudes por día"
+  },
+  "limitsUpload": {
+    "message": "Tamaño de envío"
+  },
+  "limitsUploadValue": {
+    "message": "32 MB"
+  },
+  "limitsPaid": {
+    "message": "Ver los planes de pago"
+  },
+  "dataTitle": {
+    "message": "Tus datos"
+  },
+  "dataText": {
+    "message": "La extensión no envía nada a nadie más que a VirusTotal, sin estadísticas ni seguimiento."
+  },
+  "dataSource": {
+    "message": "Leer el código fuente"
+  },
+  "guideStep": {
+    "message": "Paso $1 de $2"
+  },
+  "guideSkip": {
+    "message": "Saltar la guía"
+  },
+  "guideNext": {
+    "message": "Continuar"
+  },
+  "guideBack": {
+    "message": "Atrás"
+  },
+  "guideFinish": {
+    "message": "Terminar"
+  },
+  "guideCheckKey": {
+    "message": "Comprobar la clave"
+  },
+  "guideKeyNote": {
+    "message": "Se cifrará y se quedará en este ordenador."
+  },
+  "guideChoose": {
+    "message": "Elige una de las dos opciones."
+  },
+  "guide1Title": {
+    "message": "Empieza por añadir tu clave de VirusTotal"
+  },
+  "guide1Text": {
+    "message": "Con esta clave gratuita, más de 70 antivirus comprueban tus archivos."
+  },
+  "guide2Title": {
+    "message": "¿Qué hacer con los archivos desconocidos?"
+  },
+  "guide2Text": {
+    "message": "Si VirusTotal ya conoce un archivo, no se envía nada. Para los demás, decides tú."
+  },
+  "guide3Title": {
+    "message": "Todo listo"
+  },
+  "guide3Text": {
+    "message": "Tu próxima descarga se comprobará automáticamente. Haz clic en el icono del guardián, en la barra de Firefox, para ver los resultados o pausar la vigilancia."
   }
 }
