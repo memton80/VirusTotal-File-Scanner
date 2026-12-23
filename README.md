@@ -1,83 +1,118 @@
+<div align="center">
+
+<img src="docs/images/gardien-ok.png" width="96" alt="Le gardien, un petit bouclier souriant en pixel art">
+
 # VirusTotal File Scanner
 
-[![Version Firefox](https://img.shields.io/amo/v/virustotal-file-scanner?label=Firefox&style=for-the-badge&logo=firefox)](https://addons.mozilla.org/fr/firefox/addon/virustotal-file-scanner/)
-[![Licence](https://img.shields.io/github/license/memton80/VirusTotal-File-Scanner?style=for-the-badge&label=Licence)](https://github.com/memton80/VirusTotal-File-Scanner/blob/main/LICENSE)
-[![Statut](https://img.shields.io/badge/Statut-Stable-orange?style=for-the-badge)](https://github.com/memton80/VirusTotal-File-Scanner)
+**Le petit gardien qui surveille vos téléchargements.**
 
-**Chaque fichier que vous téléchargez, passé au crible de plus de 70 antivirus. Automatiquement, sans rien faire.**
+[![Installer sur Firefox](https://img.shields.io/amo/v/virustotal-file-scanner?label=Installer%20sur%20Firefox&style=for-the-badge&logo=firefox&color=ff7a00)](https://addons.mozilla.org/fr/firefox/addon/virustotal-file-scanner/)
 
-*(An English summary is available [at the end of this page](#english).)*
+*[English version below](#english)*
+
+</div>
 
 ---
 
-## L'idée
+Un jeu gratuit, un logiciel, une pièce jointe. Télécharger un fichier, c'est faire confiance à un inconnu.
 
-Télécharger un fichier, c'est toujours un petit acte de confiance. Ce programme d'installation est-il vraiment celui qu'il prétend être ? Cette archive contient-elle autre chose que ce qu'on vous a promis ?
+Le gardien, lui, demande l'avis de plus de 70 antivirus. À chaque téléchargement, tout seul, pendant que vous faites autre chose.
 
-VirusTotal répond à cette question depuis des années : un service qui fait analyser un même fichier par plus de 70 moteurs antivirus (Kaspersky, BitDefender, ESET et bien d'autres) et croise leurs verdicts. Encore faut-il penser à s'en servir.
+![Le gardien donne l'alerte sur un fichier dangereux](docs/images/danger.png)
 
-C'est là qu'intervient cette extension Firefox : elle s'en souvient pour vous. Dès qu'un téléchargement se termine, le fichier est vérifié sur VirusTotal et le verdict arrive en notification. Vous n'avez rien à lancer, rien à copier-coller, rien à retenir.
+## Un regard, et vous savez
 
-## Ce qu'elle fait pour vous
+Pas de jargon, pas de tableau à déchiffrer. Le gardien change de tête et vous dit quoi faire en une phrase.
 
-**Elle surveille, vous décidez.** Chaque téléchargement terminé est analysé en arrière-plan. Une notification vous donne le verdict, et les 20 derniers fichiers restent accessibles d'un clic sur l'icône de la barre d'outils. Si une vérification échoue, l'extension le dit et explique pourquoi : un fichier non vérifié n'est jamais présenté comme sûr.
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/images/gardien-ok.png" width="80" alt=""><br><b>Il sourit</b><br>Rien à signaler</td>
+<td align="center" width="25%"><img src="docs/images/gardien-scan.png" width="80" alt=""><br><b>Il observe</b><br>Une analyse est en cours</td>
+<td align="center" width="25%"><img src="docs/images/gardien-danger.png" width="80" alt=""><br><b>Il se fâche</b><br>N'ouvrez pas ce fichier</td>
+<td align="center" width="25%"><img src="docs/images/gardien-pause.png" width="80" alt=""><br><b>Il dort</b><br>Vous l'avez mis en pause</td>
+</tr>
+</table>
 
-**Elle vous montre le détail.** Dépliez un fichier pour voir un carré par antivirus, allumé s'il le signale, puis la liste de ceux qui ont trouvé quelque chose et le nom qu'ils lui donnent. Un lien ouvre le rapport complet sur le site de VirusTotal (avis de la communauté, analyse comportementale). Pas de verdict opaque.
+## 70 avis valent mieux qu'un
 
-**Elle protège vos documents personnels.** Un fichier envoyé sur VirusTotal devient consultable publiquement. Pour éviter les accidents, l'extension repère les noms de fichiers sensibles (relevés bancaires, documents d'identité, dossiers médicaux, coffres de mots de passe...) dans les huit langues de l'interface, et refuse de les envoyer. Les programmes, eux, sont toujours analysés : `facture.pdf.exe` n'est pas une facture. Et pour une tranquillité totale, l'option « Ne jamais les envoyer » interroge VirusTotal uniquement par empreinte SHA-256 : aucun fichier n'est envoyé, les inconnus sont simplement signalés.
+Un antivirus seul peut passer à côté. Avec plus de 70, c'est bien plus rare. Chaque petit carré est un antivirus, allumé quand il donne l'alerte : vous voyez tout de suite si c'est un doute isolé ou un avis général.
 
-**Elle sait se faire oublier.** Un bouton pause suspend la surveillance quand vous en avez besoin, et l'extension respecte d'elle-même les limites de l'API gratuite de VirusTotal. Pas de configuration, pas d'entretien.
+<p align="center"><img src="docs/images/detail.png" width="620" alt="Un carré par antivirus, et le nom que chacun donne à la menace"></p>
 
-**Elle parle votre langue.** Interface disponible en français, anglais, allemand, espagnol, italien, polonais, portugais et russe.
+## Vos papiers ne regardent que vous
 
-## Le gardien
+Relevé bancaire, pièce d'identité, fiche de paie : quand le nom d'un fichier évoque un document personnel, le gardien ne l'envoie pas. Et si vous préférez qu'aucun fichier ne parte jamais, un seul réglage suffit.
 
-Depuis la version 1.9, un petit bouclier en pixel art monte la garde. Il sourit quand tout va bien, fronce les sourcils devant un fichier dangereux, observe pendant une analyse et dort quand vous mettez la surveillance en pause. En une phrase, il dit ce qui se passe et quoi faire. Orange et blanc en mode clair, orange et noir en mode sombre. La sécurité, c'est sérieux ; l'interface n'est pas obligée de l'être.
+<p align="center"><img src="docs/images/sensible.png" width="620" alt="Un relevé bancaire reconnu et non envoyé"></p>
 
-## Démarrer en trois minutes
+## Quand il ne sait pas, il le dit
 
-1. **Installez l'extension** depuis le [catalogue officiel Mozilla Add-ons](https://addons.mozilla.org/fr/firefox/addon/virustotal-file-scanner/).
-2. **Créez un compte gratuit** sur [VirusTotal.com](https://www.virustotal.com/) et récupérez votre clé API personnelle.
-3. **Collez la clé** dans la page d'options de l'extension. Un guide pas à pas vous accompagne au premier lancement.
+Un fichier qui n'a pas pu être vérifié n'est jamais présenté comme sûr. Le gardien vous explique ce qui s'est passé et ce que vous pouvez faire. C'est moins rassurant qu'un joli logo vert. C'est surtout plus honnête.
 
-C'est tout. Votre prochain téléchargement sera analysé automatiquement.
+## Beau de jour comme de nuit
 
-## Vos données restent chez vous
+Orange et blanc, ou orange et noir. En français, anglais, allemand, espagnol, italien, polonais, portugais et russe.
 
-- Votre clé API est chiffrée (AES-256-GCM) et stockée localement dans votre navigateur, jamais transmise à un tiers.
-- L'extension ne communique qu'avec VirusTotal, en HTTPS. Aucune télémétrie, aucune collecte.
-- Le code source est entièrement ouvert, dans ce dépôt, sous licence Mozilla Public License 2.0.
+<p align="center"><img src="docs/images/sombre.png" width="620" alt="Le mode sombre, et le gardien endormi pendant la pause"></p>
 
-**Une chose à garder en tête :** tout fichier envoyé sur VirusTotal devient public et consultable par n'importe qui. Le filtre de fichiers sensibles est un garde-fou, pas une garantie absolue. Ne comptez que sur vous pour les documents confidentiels.
+## Prêt en trois minutes
 
-## Bon à savoir
+1. **[Installez l'extension](https://addons.mozilla.org/fr/firefox/addon/virustotal-file-scanner/)** depuis le catalogue de Firefox.
+2. **Créez un compte gratuit** sur [VirusTotal](https://www.virustotal.com/), le service qui réunit les antivirus.
+3. **Collez votre clé.** Le guide vous montre où la trouver.
 
-L'extension s'appuie sur l'API publique et gratuite de VirusTotal : 4 requêtes par minute, 500 par jour, fichiers jusqu'à 32 Mo. Ces limites sont gérées automatiquement, mais elles s'appliquent. Pour un usage intensif, VirusTotal propose des [offres payantes](https://support.virustotal.com/hc/en-us/articles/115002100149).
+Votre prochain téléchargement est déjà sous bonne garde.
 
-Ce projet est indépendant : il n'est affilié ni à VirusTotal, ni à Google.
+## Vos questions
 
-## Développement
+**C'est gratuit ?**
+Oui. L'extension est gratuite, et un compte VirusTotal gratuit suffit pour un usage courant.
 
-Aucune dépendance, aucune étape de construction. Pour essayer une modification, ouvrez `about:debugging` dans Firefox et chargez `manifest.json` comme module temporaire. Les tests se lancent avec Node 22 ou plus récent :
+**Est-ce que ça remplace mon antivirus ?**
+Non, ça le complète. Le gardien s'occupe de ce que vous téléchargez avec Firefox, votre antivirus protège le reste de l'ordinateur.
 
-```bash
-node --test tests/*.test.js
-```
+**Mes fichiers sont-ils envoyés quelque part ?**
+Seulement ceux que VirusTotal ne connaît pas encore, et un réglage permet de l'interdire. Un fichier envoyé devient public. Le gardien écarte les documents personnels qu'il reconnaît, mais il peut en manquer : avant de télécharger un document confidentiel, mettez-le en pause.
 
-Les polices [Jersey 10](https://github.com/scfried/soft-type-jersey) et [Handjet](https://github.com/rosettatype/Handjet) sont distribuées sous licence SIL OFL 1.1.
+**Et mes données ?**
+Aucune statistique, aucun suivi. L'extension ne parle qu'à VirusTotal.
 
-## Envie de participer ?
+**Qui est derrière ?**
+Un projet indépendant, sans lien avec VirusTotal ni Google. Le code est ouvert, chacun peut le vérifier.
 
-Un bug, une idée, une traduction à améliorer ? Les [issues](https://github.com/memton80/VirusTotal-File-Scanner/issues) et les pull requests sont les bienvenues. Le projet évolue régulièrement, et une version 2 est dans les cartons.
+## Un mot à nous dire ?
+
+Une idée, un souci, une traduction à améliorer ? [Écrivez-nous ici](https://github.com/memton80/VirusTotal-File-Scanner/issues). Le projet évolue régulièrement, et une version 2 est dans les cartons.
+
+<div align="center">
+
+### [Adoptez le gardien](https://addons.mozilla.org/fr/firefox/addon/virustotal-file-scanner/)
+
+</div>
 
 ---
 
 ## English
 
-**VirusTotal File Scanner** is a Firefox extension that automatically checks every file you download against more than 70 antivirus engines through the public [VirusTotal](https://www.virustotal.com/) API. As soon as a download finishes, the file is analyzed in the background and the verdict arrives as a notification, with the engines that flagged it listed in the toolbar popup. When a check fails, the extension says so and explains why.
+**The little guard that watches your downloads.**
 
-It keeps your privacy in mind: your API key is encrypted and stored locally, the extension only ever talks to VirusTotal, and a built-in filter refuses to upload files whose names look sensitive in any of the eight supported languages (bank statements, ID documents, medical records, password vaults...), since anything uploaded to VirusTotal becomes publicly searchable. The "Never send them" option goes further and uploads no file at all: files are checked by their SHA-256 hash, and unknown ones are simply flagged.
+Downloading a file means trusting a stranger. The guard asks more than 70 antivirus engines for their opinion instead, on every download, while you get on with your day.
 
-Setup takes three minutes: install it from [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/virustotal-file-scanner/), grab a free API key from VirusTotal, and paste it into the options page, where a step-by-step guide walks you through it. The interface is available in eight languages, where a little pixel art guard tells you at a glance what is going on, in both light (orange and white) and dark (orange and black) modes.
+- **One look and you know.** He smiles when all is well, frowns at a dangerous file, and tells you what to do in one sentence.
+- **70 opinions beat one.** One square per antivirus, lit when it raises the alarm.
+- **Your papers are your business.** Files whose name suggests a bank statement, an ID or a payslip are not sent. Prefer that no file is ever sent? One setting does it.
+- **When he doesn't know, he says so.** A file that couldn't be checked is never shown as safe.
 
-The project is open source under the Mozilla Public License 2.0 and is affiliated with neither VirusTotal nor Google. Issues and pull requests are welcome.
+Ready in three minutes: [install the extension](https://addons.mozilla.org/en-US/firefox/addon/virustotal-file-scanner/), create a free [VirusTotal](https://www.virustotal.com/) account, paste your key. Available in eight languages, in light and dark.
+
+Good to know: a file sent to VirusTotal becomes public. The guard sets aside the personal documents he recognises, but he can miss some, so pause him before downloading anything confidential.
+
+An independent project, not affiliated with VirusTotal or Google.
+
+---
+
+<div align="center">
+
+[Participer](CONTRIBUTING.md) · [Sécurité](SECURITY.md) · [Licence MPL 2.0](LICENSE)
+
+</div>
