@@ -2,6 +2,7 @@
 // Chaque téléchargement terminé suit ce chemin :
 //   filtre → relecture du fichier → cache → recherche par empreinte → envoi → attente du verdict
 // Quelle que soit l'issue, une entrée arrive dans l'historique : rien n'échoue en silence.
+// Seule exception, l'absence de clé API : le popup l'affiche déjà.
 
 const VT_UPLOAD_ENDPOINT = "https://www.virustotal.com/api/v3/files";
 const VT_ANALYSIS_ENDPOINT = "https://www.virustotal.com/api/v3/analyses";
