@@ -67,6 +67,7 @@
               <span><strong data-i18n="neverLabel"></strong><span data-i18n="neverHelp"></span></span>
             </label>
           </div>
+          <p class="encart cran"><strong data-i18n="warnPublicTitle"></strong><span data-i18n="warnPublicText"></span></p>
           <p class="note" data-i18n="filterNote"></p>
         </section>
 
@@ -103,7 +104,7 @@
 
   <!-- ============ GUIDE DE PREMIER LANCEMENT ============ -->
   <div id="guide" class="guide" hidden>
-    <div class="scene"><div id="guide-gardien"></div></div>
+    <div id="guide-scene" class="scene"><div id="guide-gardien"></div></div>
     <main>
       <div class="entete">
         <span id="guide-etape"></span>
@@ -111,8 +112,8 @@
       </div>
 
       <form id="guide-1">
-        <h1 tabindex="-1" data-i18n="guide1Title"></h1>
-        <p data-i18n="guide1Text"></p>
+        <h1 tabindex="-1" data-i18n="guideKeyTitle"></h1>
+        <p data-i18n="guideKeyText"></p>
         <ol class="etapes">
           <li><a href="https://www.virustotal.com/gui/join-us" target="_blank" rel="noopener noreferrer" data-i18n="keyStep1"></a></li>
           <li><a href="https://www.virustotal.com/gui/my-apikey" target="_blank" rel="noopener noreferrer" data-i18n="keyStep2"></a></li>
@@ -123,8 +124,26 @@
       </form>
 
       <form id="guide-2" hidden>
-        <h1 id="guide-envoi-titre" tabindex="-1" data-i18n="guide2Title"></h1>
-        <p data-i18n="guide2Text"></p>
+        <h1 tabindex="-1" data-i18n="guideWarnTitle"></h1>
+        <ul class="avertissements">
+          <li>
+            <span class="pastille rouge" data-icone="suspect"></span>
+            <div><h2 data-i18n="warnPublicTitle"></h2><p data-i18n="warnPublicText"></p></div>
+          </li>
+          <li>
+            <span class="pastille" data-icone="non_envoye"></span>
+            <div><h2 data-i18n="warnFilterTitle"></h2><p data-i18n="warnFilterText"></p></div>
+          </li>
+          <li>
+            <span class="pastille" data-icone="pause"></span>
+            <div><h2 data-i18n="warnPauseTitle"></h2><p data-i18n="warnPauseText"></p></div>
+          </li>
+        </ul>
+      </form>
+
+      <form id="guide-3" hidden>
+        <h1 id="guide-envoi-titre" tabindex="-1" data-i18n="guideSendTitle"></h1>
+        <p data-i18n="guideSendText"></p>
         <div class="choix" role="radiogroup" aria-labelledby="guide-envoi-titre">
           <label class="carte cran">
             <input type="radio" name="guide-envoi" value="envoyer">
@@ -135,12 +154,11 @@
             <span><strong data-i18n="neverLabel"></strong><span data-i18n="neverHelp"></span></span>
           </label>
         </div>
-        <p class="note" data-i18n="filterNote"></p>
       </form>
 
-      <form id="guide-3" hidden>
-        <h1 tabindex="-1" data-i18n="guide3Title"></h1>
-        <p data-i18n="guide3Text"></p>
+      <form id="guide-4" hidden>
+        <h1 tabindex="-1" data-i18n="guideReadyTitle"></h1>
+        <p data-i18n="guideReadyText"></p>
         <h2 id="guide-theme-titre" data-i18n="sectionTheme"></h2>
         <div class="choix" role="radiogroup" aria-labelledby="guide-theme-titre">
           <label class="carte cran">

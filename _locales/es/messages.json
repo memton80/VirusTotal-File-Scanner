@@ -400,25 +400,49 @@
   "guideKeyNote": {
     "message": "Se cifrará y se quedará en este ordenador."
   },
+  "guideWarnTitle": {
+    "message": "Antes de empezar, una advertencia"
+  },
+  "guideUnderstood": {
+    "message": "Entendido"
+  },
+  "warnPublicTitle": {
+    "message": "Los archivos enviados pasan a ser públicos"
+  },
+  "warnPublicText": {
+    "message": "Otras personas pueden ver cualquier archivo enviado a VirusTotal. No envíes nunca documentos confidenciales, personales ni de trabajo."
+  },
+  "warnFilterTitle": {
+    "message": "El filtro puede fallar"
+  },
+  "warnFilterText": {
+    "message": "La extensión no envía los archivos cuyo nombre sugiere un documento personal, pero no los reconoce todos."
+  },
+  "warnPauseTitle": {
+    "message": "Puedes ponerla en pausa"
+  },
+  "warnPauseText": {
+    "message": "Antes de descargar un documento sensible, pausa la vigilancia desde la ventana emergente. Mientras tanto no se analiza nada."
+  },
   "guideChoose": {
     "message": "Elige una de las dos opciones."
   },
-  "guide1Title": {
+  "guideKeyTitle": {
     "message": "Empieza por añadir tu clave de VirusTotal"
   },
-  "guide1Text": {
+  "guideKeyText": {
     "message": "Con esta clave gratuita, más de 70 antivirus comprueban tus archivos."
   },
-  "guide2Title": {
+  "guideSendTitle": {
     "message": "¿Qué hacer con los archivos desconocidos?"
   },
-  "guide2Text": {
+  "guideSendText": {
     "message": "Si VirusTotal ya conoce un archivo, no se envía nada. Para los demás, decides tú."
   },
-  "guide3Title": {
+  "guideReadyTitle": {
     "message": "Todo listo"
   },
-  "guide3Text": {
+  "guideReadyText": {
     "message": "Tu próxima descarga se comprobará automáticamente. Haz clic en el icono del guardián, en la barra de Firefox, para ver los resultados o pausar la vigilancia."
   }
 }

@@ -110,13 +110,16 @@ En haut, le gardien résume : « Tout est prêt », « Il manque ta clé API » 
 
 ## Le guide de premier lancement
 
-Il remplace les bulles posées par-dessus la page d'options. Trois écrans pleine page, où l'on fait la chose au lieu de la lire :
+Il remplace les bulles posées par-dessus la page d'options. Quatre écrans pleine page, où l'on fait la chose au lieu de la lire :
 
 1. **La clé** : les trois étapes et le champ. « Vérifier la clé » la valide pour de bon avant d'avancer.
-2. **Les fichiers inconnus** : le même choix que dans les options, avec l'avertissement sur les fichiers rendus publics. **[proposition]** Rien n'est coché d'avance : sans choix, « Continuer » affiche « Choisis une des deux options » au lieu d'avancer.
-3. **C'est prêt** : comment ouvrir le popup et mettre en pause, puis le thème.
+2. **L'avertissement sur les données**, décor rouge et gardien en alerte : les fichiers envoyés deviennent publics, le filtre peut se tromper, la surveillance peut être mise en pause. On avance avec « J'ai compris ».
+3. **Les fichiers inconnus** : le même choix que dans les options. Rien n'est coché d'avance : sans choix, « Continuer » affiche « Choisis une des deux options » au lieu d'avancer.
+4. **C'est prêt** : comment ouvrir le popup et mettre en pause, puis le thème.
 
-« Passer le guide » reste possible à tout moment et laisse les réglages par défaut actuels. Le guide s'ouvre toujours via `first_install`.
+« Passer le guide » reste possible et laisse les réglages par défaut. Depuis la première étape, il mène d'abord à l'avertissement : par défaut les fichiers inconnus sont envoyés, donc rendus publics, et personne ne doit l'apprendre après coup. Le guide s'ouvre toujours via `first_install`.
+
+L'avertissement était réduit à une ligne dans la première version de ce document. Il a été rétabli à la demande du mainteneur, avec l'encart rouge de la page d'options.
 
 ## L'icône
 

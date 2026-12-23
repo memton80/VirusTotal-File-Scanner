@@ -346,25 +346,49 @@
   "guideKeyNote": {
     "message": "Er wird verschlüsselt und bleibt auf diesem Computer."
   },
+  "guideWarnTitle": {
+    "message": "Bevor es losgeht: eine Warnung"
+  },
+  "guideUnderstood": {
+    "message": "Verstanden"
+  },
+  "warnPublicTitle": {
+    "message": "Gesendete Dateien werden öffentlich"
+  },
+  "warnPublicText": {
+    "message": "Jede an VirusTotal gesendete Datei kann von anderen eingesehen werden. Sende nie vertrauliche, private oder berufliche Dokumente."
+  },
+  "warnFilterTitle": {
+    "message": "Der Filter kann sich irren"
+  },
+  "warnFilterText": {
+    "message": "Die Erweiterung sendet keine Dateien, deren Name auf ein persönliches Dokument hindeutet, erkennt aber nicht alle."
+  },
+  "warnPauseTitle": {
+    "message": "Du kannst pausieren"
+  },
+  "warnPauseText": {
+    "message": "Pausiere die Überwachung im Popup, bevor du ein sensibles Dokument herunterlädst. In dieser Zeit wird nichts geprüft."
+  },
   "guideChoose": {
     "message": "Wähle eine der beiden Möglichkeiten."
   },
-  "guide1Title": {
+  "guideKeyTitle": {
     "message": "Füge zuerst deinen VirusTotal-Schlüssel hinzu"
   },
-  "guide1Text": {
+  "guideKeyText": {
     "message": "Mit diesem kostenlosen Schlüssel prüfen mehr als 70 Virenscanner deine Dateien."
   },
-  "guide2Title": {
+  "guideSendTitle": {
     "message": "Was tun mit unbekannten Dateien?"
   },
-  "guide2Text": {
+  "guideSendText": {
     "message": "Kennt VirusTotal eine Datei schon, wird nichts gesendet. Bei allen anderen entscheidest du."
   },
-  "guide3Title": {
+  "guideReadyTitle": {
     "message": "Fertig"
   },
-  "guide3Text": {
+  "guideReadyText": {
     "message": "Dein nächster Download wird automatisch geprüft. Klicke auf das Wächter-Symbol in der Firefox-Leiste, um Ergebnisse zu sehen oder die Überwachung zu pausieren."
   }
 }

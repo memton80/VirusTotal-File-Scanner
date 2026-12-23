@@ -1,14 +1,22 @@
 // === Guide de premier lancement ===
-// Trois étapes où l'on règle vraiment l'extension : la clé, l'envoi, le thème.
+// Quatre étapes : la clé, l'avertissement sur les données, l'envoi, le thème.
+// L'avertissement est montré même à qui passe le guide : par défaut, les
+// fichiers inconnus sont envoyés, donc rendus publics.
 
 const VTGuide = (() => {
   const $ = id => document.getElementById(id);
-  const HUMEURS = ['cle', 'scan', 'ok'];
-  const SUITES = ['guideCheckKey', 'guideNext', 'guideFinish'];
+  // [humeur, décor, bouton] de chaque étape
+  const ETAPES = [
+    ['cle', 'orange', 'guideCheckKey'],
+    ['danger', 'rouge', 'guideUnderstood'],
+    ['scan', 'orange', 'guideNext'],
+    ['ok', 'orange', 'guideFinish']
+  ];
   const radio = nom => document.querySelector(`input[name="${nom}"]:checked`)?.value;
 
   let etape = 1;
   let cleAcquise = false;
+  let abrege = false; // guide passé : il ne reste que l'avertissement
   let terminer = () => {};
 
   function message(cle, ton = 'erreur') {
@@ -19,11 +27,15 @@ const VTGuide = (() => {
 
   function afficher(n) {
     etape = n;
-    for (const i of [1, 2, 3]) $(`guide-${i}`).hidden = i !== n;
-    $('guide-etape').textContent = VTUtils.t('guideStep', [n, 3]);
-    $('guide-gardien').replaceChildren(VTPixels.gardien(HUMEURS[n - 1], 17));
-    $('guide-suite').textContent = VTUtils.t(n === 1 && cleAcquise ? 'guideNext' : SUITES[n - 1]);
+    const [humeur, decor, suite] = ETAPES[n - 1];
+    ETAPES.forEach((_, i) => { $(`guide-${i + 1}`).hidden = i + 1 !== n; });
+    $('guide-etape').textContent = VTUtils.t('guideStep', [n, ETAPES.length]);
+    $('guide-scene').dataset.decor = decor;
+    $('guide-gardien').replaceChildren(VTPixels.gardien(humeur, 17));
+    $('guide-suite').textContent = VTUtils.t(n === 1 && cleAcquise ? 'guideNext' : suite);
+    $('guide-suite').classList.toggle('danger', decor === 'rouge');
     $('guide-retour').hidden = n === 1;
+    $('guide-passer').hidden = n === 2;
     message('');
     $(`guide-${n}`).querySelector('h1').focus();
   }
@@ -53,13 +65,20 @@ const VTGuide = (() => {
 
   async function suivant() {
     if (etape === 1) return verifierCle();
-    if (etape === 2) {
+    if (etape === 2) return abrege ? fermer() : afficher(3);
+    if (etape === 3) {
       const choix = radio('guide-envoi');
       if (!choix) return message('guideChoose');
       await VTUtils.setLookupOnlyState(choix === 'jamais');
-      return afficher(3);
+      return afficher(4);
     }
     return fermer();
+  }
+
+  function passer() {
+    if (etape > 2) return fermer();
+    abrege = true;
+    return afficher(2);
   }
 
   async function fermer() {
@@ -81,10 +100,11 @@ const VTGuide = (() => {
       });
     };
     $('guide-suite').addEventListener('click', lancer);
-    for (const i of [1, 2, 3]) $(`guide-${i}`).addEventListener('submit', lancer);
-    $('guide-retour').addEventListener('click', () => afficher(etape - 1));
-    $('guide-passer').addEventListener('click', fermer);
-    $('guide-2').addEventListener('change', () => message(''));
+    ETAPES.forEach((_, i) => $(`guide-${i + 1}`).addEventListener('submit', lancer));
+    $('guide-retour').addEventListener('click', () => { abrege = false; afficher(etape - 1); });
+    $('guide-passer').addEventListener('click', passer);
+    $('guide-3').addEventListener('change', () => message(''));
+    for (const el of $('guide-2').querySelectorAll('[data-icone]')) el.append(VTPixels.icone(el.dataset.icone, 3));
     $('guide').hidden = false;
     afficher(1);
   }

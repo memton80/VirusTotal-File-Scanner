@@ -400,25 +400,49 @@
   "guideKeyNote": {
     "message": "Zostanie zaszyfrowany i pozostanie na tym komputerze."
   },
+  "guideWarnTitle": {
+    "message": "Zanim zaczniesz: ostrzeżenie"
+  },
+  "guideUnderstood": {
+    "message": "Rozumiem"
+  },
+  "warnPublicTitle": {
+    "message": "Wysłane pliki stają się publiczne"
+  },
+  "warnPublicText": {
+    "message": "Każdy plik wysłany do VirusTotal mogą zobaczyć inne osoby. Nigdy nie wysyłaj dokumentów poufnych, osobistych ani służbowych."
+  },
+  "warnFilterTitle": {
+    "message": "Filtr może się pomylić"
+  },
+  "warnFilterText": {
+    "message": "Rozszerzenie nie wysyła plików, których nazwa wskazuje na dokument osobisty, ale nie rozpoznaje wszystkich."
+  },
+  "warnPauseTitle": {
+    "message": "Możesz wstrzymać monitorowanie"
+  },
+  "warnPauseText": {
+    "message": "Przed pobraniem wrażliwego dokumentu wstrzymaj monitorowanie w okienku rozszerzenia. W tym czasie nic nie jest sprawdzane."
+  },
   "guideChoose": {
     "message": "Wybierz jedną z dwóch opcji."
   },
-  "guide1Title": {
+  "guideKeyTitle": {
     "message": "Zacznij od dodania klucza VirusTotal"
   },
-  "guide1Text": {
+  "guideKeyText": {
     "message": "Dzięki temu darmowemu kluczowi pliki sprawdza ponad 70 antywirusów."
   },
-  "guide2Title": {
+  "guideSendTitle": {
     "message": "Co robić z nieznanymi plikami?"
   },
-  "guide2Text": {
+  "guideSendText": {
     "message": "Gdy VirusTotal zna już plik, nic nie jest wysyłane. O pozostałych decydujesz ty."
   },
-  "guide3Title": {
+  "guideReadyTitle": {
     "message": "Gotowe"
   },
-  "guide3Text": {
+  "guideReadyText": {
     "message": "Następny pobrany plik zostanie sprawdzony automatycznie. Kliknij ikonę strażnika na pasku Firefoksa, aby zobaczyć wyniki lub wstrzymać monitorowanie."
   }
 }

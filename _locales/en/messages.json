@@ -346,25 +346,49 @@
   "guideKeyNote": {
     "message": "It will be encrypted and stay on this computer."
   },
+  "guideWarnTitle": {
+    "message": "Before you start, a warning"
+  },
+  "guideUnderstood": {
+    "message": "I understand"
+  },
+  "warnPublicTitle": {
+    "message": "Sent files become public"
+  },
+  "warnPublicText": {
+    "message": "Any file sent to VirusTotal can be viewed by other people. Never send confidential, personal or work documents."
+  },
+  "warnFilterTitle": {
+    "message": "The filter can be wrong"
+  },
+  "warnFilterText": {
+    "message": "The extension doesn’t send files whose name suggests a personal document, but it doesn’t recognise them all."
+  },
+  "warnPauseTitle": {
+    "message": "You can pause it"
+  },
+  "warnPauseText": {
+    "message": "Before downloading a sensitive document, pause monitoring from the popup. Nothing is checked in the meantime."
+  },
   "guideChoose": {
     "message": "Choose one of the two options."
   },
-  "guide1Title": {
+  "guideKeyTitle": {
     "message": "Start by adding your VirusTotal key"
   },
-  "guide1Text": {
+  "guideKeyText": {
     "message": "This free key lets more than 70 antivirus engines check your files."
   },
-  "guide2Title": {
+  "guideSendTitle": {
     "message": "What about unknown files?"
   },
-  "guide2Text": {
+  "guideSendText": {
     "message": "When VirusTotal already knows a file, nothing is sent. For the others, you decide."
   },
-  "guide3Title": {
+  "guideReadyTitle": {
     "message": "You’re all set"
   },
-  "guide3Text": {
+  "guideReadyText": {
     "message": "Your next download will be checked automatically. Click the guard icon in the Firefox toolbar to see results or pause monitoring."
   }
 }

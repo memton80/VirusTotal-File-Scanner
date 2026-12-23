@@ -70,6 +70,23 @@ input[aria-invalid="true"] { border-color: var(--texte-rouge); }
 .carte input:checked { border-color: var(--encre); background: var(--orange); }
 .carte input:focus-visible { outline: none; }
 
+/* === Avertissements === */
+.encart { max-width: none; padding: 14px 18px; background: var(--rouge); color: #ffffff; }
+.encart strong { display: block; font-weight: 400; font-size: 22px; line-height: 1.15; padding-bottom: 4px; }
+
+.avertissements { display: flex; flex-direction: column; gap: 20px; }
+.avertissements li { display: flex; gap: 16px; }
+.avertissements h2 { font-size: 25px; padding-bottom: 4px; }
+.pastille {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--trait);
+}
+.pastille.rouge { background: var(--rouge); color: #ffffff; }
+
 /* === Informations === */
 aside {
   flex: 1 1 260px;
