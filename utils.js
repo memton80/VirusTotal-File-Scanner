@@ -4,8 +4,9 @@ console.log('[utils.js] Chargé');
 
 const VTUtils = {
   // === i18n Helper ===
-  t(key) {
-    return browser.i18n.getMessage(key) || key;
+  // `valeurs` remplit les emplacements du message (nom de fichier, nombre...)
+  t(key, valeurs) {
+    return browser.i18n.getMessage(key, valeurs === undefined ? undefined : [].concat(valeurs).map(String)) || key;
   },
 
   translatePage() {

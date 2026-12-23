@@ -28,6 +28,8 @@
       "rateLimiter.js",
       "history.js",
       "filtre.js",
+      "etat.js",
+      "suivi.js",
       "background.js"
     ]
   },
